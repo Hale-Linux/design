@@ -9,7 +9,8 @@ key() { # COMPONENT ACTION: its keys as numbers
 wm() { gdbus call --session -d org.kde.KWin -o /KWin -m org.kde.KWin.supportInformation; }
 # run.sh lays share, lib and libexec of a tree over this computer, but not bin.
 design() { "$(command -v hale-design || echo /usr/libexec/test/hale-design)" "$@"; }
-files() { (cd ~ && find .config .local/share/{color-schemes,plasma,icons} .local/state/hale -type f -size +0 2>/dev/null | grep -vE 'session|spectaclerc|konsolerc|kwriterc|katevirc|dconf/|gtk-[34].0/assets|plasmashellrc|kactivity|\.lock$|ksycoca|appletsrc|kglobalshortcutsrc|recently|bookmarks|kwinoutput|pending' | sort | xargs -d '\n' sha256sum); }
+# KDE writes gtk.css itself, sometimes with a newline at the end and sometimes without.
+files() { sed -i '$a\' ~/.config/gtk-4.0/gtk.css; (cd ~ && find .config .local/share/{color-schemes,plasma,icons} .local/state/hale -type f -size +0 2>/dev/null | grep -vE 'session|spectaclerc|konsolerc|kwriterc|katevirc|dconf/|gtk-[34].0/assets|plasmashellrc|kactivity|\.lock$|ksycoca|appletsrc|kglobalshortcutsrc|recently|bookmarks|kwinoutput|pending' | sort | xargs -d '\n' sha256sum); }
 
 # Some distributions deliver settings for KDE's own shell to new people, which Hale does not.
 rm -f ~/.config/plasma-org.kde.plasma.desktop-appletsrc

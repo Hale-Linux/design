@@ -19,6 +19,8 @@ import (
 
 // Plasma is the desktop of KDE.
 type Plasma struct {
+	Config string // the folder with the settings of the person
+
 	bus *dbus.Conn
 	env []string
 }
@@ -187,16 +189,34 @@ func (p *Plasma) Look(id string) error {
 	return p.run("plasma-apply-lookandfeel", "--keep-auto", "--apply", id)
 }
 
-// Follow is the last step of a new look: the files are complete now. KDE spoke of new icons before that. After two
-// changes in a short time title lines and the settings for GTK kept the old ones, so everybody hears it once more.
+// Follow is the last step of a new look: the files are complete now. Everybody hears of the icons once more, because
+// some programs read them while KDE was still writing.
 func (p *Plasma) Follow() error {
 	err := p.run("/usr/libexec/hale/hale-mood")
 	if !p.Here() {
 		return errors.Join(err, ErrAway)
 	}
+	err = errors.Join(err, renew(filepath.Join(p.Config, "kdedefaults/kdeglobals"), time.Now()))
 	icons := map[string][][]byte{"Icons": {[]byte("Theme")}}
 	return errors.Join(err, p.bus.Emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", int32(0)),
 		p.bus.Emit("/kdeglobals", "org.kde.kconfig.notify.ConfigChanged", icons))
+}
+
+// renew gives a file a time of change that it did not have before. Programs of KDE read the defaults again only when
+// that time differs, in milliseconds. KDE writes them several times within one tick of the clock for files, so one that
+// read in between would keep what is half done until the next change.
+func renew(file string, now time.Time) error {
+	info, err := os.Stat(file)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if least := info.ModTime().Add(2 * time.Millisecond); now.Before(least) {
+		now = least
+	}
+	return os.Chtimes(file, now, now)
 }
 
 func (p *Plasma) run(name string, args ...string) error {

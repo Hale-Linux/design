@@ -70,7 +70,8 @@ func run(args []string) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := app.App{World: plan.Find(home, os.Getenv), Desktop: &live.Plasma{}, Fonts: fonts, Now: time.Now, Step: func(string) {}}
+	world := plan.Find(home, os.Getenv)
+	a := app.App{World: world, Desktop: &live.Plasma{Config: world.Config}, Fonts: fonts, Now: time.Now, Step: func(string) {}}
 	cmd, rest := args[0], args[1:]
 	dry := false
 	if at := slices.Index(rest, "--dry-run"); at >= 0 && slices.Contains([]string{"apply", "reset", "load"}, cmd) {

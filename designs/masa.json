@@ -1,0 +1,25 @@
+{
+  "title": {"tr": "Çalışma masası", "en": "Desk"},
+  "about": {"tr": "Aydınlık bir masa: bu ay ve yapılacaklar hep göz önünde", "en": "A bright desk with this month and the things to do in sight"},
+  "design": {
+    "version": 1,
+    "name": "Çalışma masası",
+    "look": "day",
+    "colors": {
+      "day": {
+        "ground": "#E8EFE8", "sheet": "#FBFDFA", "text": "#22302A", "accent": "#2F6F57", "ring": "#2F6F57",
+        "sky": ["#DCE8E0", "#EDF1E8", "#F8F1E3"]
+      },
+      "night": {
+        "ground": "#18211D", "sheet": "#1F2A25", "text": "#E6EEE8", "accent": "#8CCBAF", "ring": "#8CCBAF",
+        "sky": ["#111916", "#1A2621", "#26352C"]
+      }
+    },
+    "strip": {"marks": "color", "date": true},
+    "windows": {"radius": 10},
+    "widgets": {
+      "ay": {"anchor": "top-right", "x": 40, "y": 40, "width": 300, "height": 300, "corners": {"topLeft": 28, "topRight": 6, "bottomRight": 28, "bottomLeft": 6}},
+      "isler": {"anchor": "top-right", "x": 40, "y": 364, "width": 300, "height": 232, "corners": {"topLeft": 6, "topRight": 28, "bottomRight": 6, "bottomLeft": 28}}
+    }
+  }
+}

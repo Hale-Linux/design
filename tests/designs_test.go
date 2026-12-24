@@ -7,12 +7,14 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/Hale-Linux/design/internal/app"
 	"github.com/Hale-Linux/design/internal/colour"
 	"github.com/Hale-Linux/design/internal/schema"
+	"github.com/Hale-Linux/design/internal/widget"
 	"github.com/Hale-Linux/theme/tools/tokens"
 )
 
@@ -58,6 +60,7 @@ func TestReadyDesigns(t *testing.T) {
 		if len(d.Below("keys"))+len(d.Below("fonts.scale"))+len(d.Below("cursor.size"))+len(d.Below("strip.apps")) > 0 {
 			t.Errorf("%s changes what belongs to the person", path)
 		}
+		bring(t, strings.TrimSuffix(path, ".json")+".widgets", d)
 		look := m.Night
 		if d.Text("look", "") == "day" {
 			look = m.Day
@@ -68,6 +71,59 @@ func TestReadyDesigns(t *testing.T) {
 			}
 		}
 		seen[path] = look.Base
+	}
+}
+
+// bring checks the widgets that come with a design: each has its files, says what it is, and has room of its own also on
+// a small screen.
+func bring(t *testing.T, folder string, d schema.Flat) {
+	found, _ := filepath.Glob(folder + "/*")
+	var names []string
+	for _, f := range found {
+		names = append(names, filepath.Base(f))
+	}
+	if !slices.Equal(names, d.Widgets()) {
+		t.Errorf("%s has %v, and the design places %v", folder, names, d.Widgets())
+		return
+	}
+	const width, height = 1366, 768 - 80
+	type place struct{ left, top, right, bottom float64 }
+	taken := map[string]place{}
+	for _, name := range names {
+		files, err := widget.Folder(filepath.Join(folder, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		about, err := files.Check()
+		if err != nil || about.Title.TR == "" || about.Title.EN == "" || about.Title.TR == about.Title.EN || about.Size == nil || about.Size.Least == nil {
+			t.Errorf("%s/%s: %+v %v", folder, name, about, err)
+			continue
+		}
+		if len(about.Allows) > 0 {
+			t.Errorf("%s/%s wishes for %v; a look must not need a permission", folder, name, about.Allows)
+		}
+		w, h := d.Size(name)
+		if w < about.Size.Least.Width || h < about.Size.Least.Height {
+			t.Errorf("%s/%s is smaller than it can be", folder, name)
+		}
+		at := "widgets." + name
+		anchor, x, y := d.Text(at+".anchor", "top-right"), d.Number(at+".x", 24), d.Number(at+".y", 24)
+		if strings.HasSuffix(anchor, "right") {
+			x = width - x - w
+		}
+		if strings.HasPrefix(anchor, "bottom") {
+			y = height - y - h
+		}
+		here := place{x, y, x + w, y + h}
+		if here.left < 0 || here.top < 0 || here.right > width || here.bottom > height {
+			t.Errorf("%s/%s does not fit on a small screen: %v", folder, name, here)
+		}
+		for other, p := range taken {
+			if here.left < p.right && p.left < here.right && here.top < p.bottom && p.top < here.bottom {
+				t.Errorf("%s: %s lies over %s", folder, name, other)
+			}
+		}
+		taken[name] = here
 	}
 }
 

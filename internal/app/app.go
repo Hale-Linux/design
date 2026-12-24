@@ -176,8 +176,12 @@ func (a *App) real(before schema.Flat, w want) (Answer, error) {
 			return Answer{}, err
 		}
 	}
-	ans.ID = id
-	if w.kind != "refresh" {
+	if w.kind != "refresh" && len(ans.Changed) == 0 {
+		// It was put in place once more, over what others may have changed. That is no step that could be taken back.
+		if ans.Text = w.said; ans.Text == nil {
+			ans.Text = &Note{TR: "Görünüm zaten böyle.", EN: "The look is already like this."}
+		}
+	} else if ans.ID = id; w.kind != "refresh" {
 		e := entry{ID: id, Time: a.Now().UTC().Truncate(time.Second), Kind: w.kind, Changed: ans.Changed, Before: before.Tree(), After: w.design.Tree(), Slots: was}
 		e.Text = sentence(w, ans.Changed)
 		ans.Text = &e.Text

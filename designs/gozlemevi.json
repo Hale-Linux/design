@@ -1,0 +1,26 @@
+{
+  "title": {"tr": "Gözlemevi", "en": "Observatory"},
+  "about": {"tr": "Gecenin mavisi, günün ne kadarının geçtiğini gösteren bir halka ve bilgisayarın üç ince halkası", "en": "The blue of the night, a ring for how much of the day has passed, and three thin ones for the computer"},
+  "design": {
+    "version": 1,
+    "name": "Gözlemevi",
+    "look": "night",
+    "colors": {
+      "night": {
+        "ground": "#101A2E", "sheet": "#16223A", "text": "#E9EEF8", "accent": "#9DB8F2", "ring": "#E8C98A",
+        "red": "#F2A0A0", "green": "#93D6B0", "orange": "#EDB27C",
+        "sky": ["#0A1122", "#14233F", "#22395C"]
+      },
+      "day": {
+        "ground": "#EEF2F9", "text": "#1B2740", "accent": "#3A5A9E", "ring": "#8A6420",
+        "sky": ["#C9D8F0", "#DEE7F5", "#F4EFE4"]
+      }
+    },
+    "windows": {"radius": 10},
+    "terminal": {"padding": 16},
+    "widgets": {
+      "saat": {"anchor": "top-left", "x": 56, "y": 56, "width": 320, "height": 320, "opacity": 0, "border": {"width": 0}},
+      "durum": {"anchor": "bottom-left", "x": 56, "y": 48, "width": 320, "height": 128, "radius": 24, "opacity": 0.55, "border": {"width": 1}}
+    }
+  }
+}

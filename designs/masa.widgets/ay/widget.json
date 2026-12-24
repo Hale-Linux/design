@@ -1,0 +1,5 @@
+{
+  "title": {"tr": "Bu ay", "en": "This month"},
+  "data": ["time"],
+  "size": {"width": 300, "height": 300, "least": {"width": 240, "height": 240}}
+}

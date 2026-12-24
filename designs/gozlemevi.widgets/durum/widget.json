@@ -1,0 +1,6 @@
+{
+  "title": {"tr": "Bilgisayarın hali", "en": "How the computer is"},
+  "data": ["cpu", "memory", "disk"],
+  "every": 5,
+  "size": {"width": 320, "height": 128, "least": {"width": 240, "height": 110}}
+}

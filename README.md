@@ -154,6 +154,8 @@ with a folder in which `brand`, `theme`, `terminal` and `design` are installed; 
 The second one takes pictures of every ready design with the real `hale-session`, which has to be in
 `FOLDER/usr/libexec/test/` beside `hale-design`.
 
+`tests/session/widgets.sh`, called the same way, does it for those that bring widgets. It needs `qml6` in the system it runs on.
+
 ## look.json, for the desktop
 
 `$XDG_CONFIG_HOME/hale/look.json` (`~/.config/hale/look.json`) holds finished values: nobody who reads it has

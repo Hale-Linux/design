@@ -21,10 +21,10 @@ refused, 64 for a command that does not exist.
 | `history` | the last changes, newest first |
 | `list`, `load [--dry-run] NAME`, `save NAME` | the ready designs and those of the person |
 | `palette PICTURE` | the main colours of a PNG, JPEG or WebP picture in the home folder, and in `edge` those of its wallpaper from top to bottom, for `colors.*.sky` |
-| `refresh` | brings everything up to the defaults of the present Hale; the user unit runs it at login |
+| `refresh` | brings everything up to the defaults of the present Hale, does again what could not be done before, and takes the keys of Hale back from Plasma; the user unit runs it at login |
 
-An answer to a change has `ok`, `id` (for `undo`), `changed`, `text`, and `notes`: what was corrected, and what shows
-only after the next login. A refusal has `errors`, each with the field and a sentence that says what is possible
+An answer to a change has `ok`, `id` (for `undo`), `changed`, `text`, and `notes`: what was corrected, what could
+not be done just now and is tried again at the next login, and what shows only then. A refusal has `errors`, each with the field and a sentence that says what is possible
 instead. Going back to a state that is already there is no refusal: the answer is `ok` and has no `id`.
 
 ## What a design can hold
@@ -46,11 +46,6 @@ asked for; they are square only without title line and border. It has borders of
 colour, and does not arrange windows by itself. KWin 6.8 does not blur what is behind the window for commands,
 because that program asks for it in an older way. An editor that is already open keeps the colours of its text until it is
 opened again; its window follows at once.
-
-**Open fault.** After a change between line icons and icons in colour, the strip and the field sometimes keep the icons of
-the design before, until the next change: 7 of 40 quick changes from `lavanta` to `nane`. Title lines are right. The
-signals of KDE sent once more (`iconChanged`, `ConfigChanged`, the one for colours), another order of them, and painting the
-icons of the strip again did not help; the cause is not known.
 
 **Protected.** A design changes how things look and never takes them away: the ring and the field, the way to the
 assistant, the stream, network, sound and battery, the settings, and the way back to the default. The strip is at least
@@ -86,6 +81,10 @@ completes it or takes it back; there is nothing in between.
 
 `make build`, `make check`, `make install DESTDIR=… PREFIX=/usr`. The tests need no desktop: Plasma and KWin are played by
 a fake, and every change is also killed at each of its steps.
+
+The ready designs are loaded in every order, and each time every file has to be the one of a clean home.
+`tests/testdata/plasma-keys.tsv` has all keys of Plasma, to hold those of Hale against them; `tests/session/keys.sh`
+says when the list is out of date.
 
 `tests/session/design.sh` does it on a real Plasma without a screen. The harness is that of the repository `desktop`,
 with a folder in which `brand`, `theme`, `terminal` and `design` are installed; the program has to lie at

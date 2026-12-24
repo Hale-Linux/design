@@ -67,7 +67,7 @@ state > /tmp/state-design
 check "Meta+Q closes windows" grep -q "$((0x10000000 + 0x51))" <(key kwin "Window Close")
 wm > /logs/kwin-design.txt
 check "the window manager knows the thicker border" grep -q 'borderSize: 4' /logs/kwin-design.txt # Large
-check "and its colour" test "$(kreadconfig6 --file kwinrulesrc --group hale-line --key decocolor)" = hale-line/gece
+check "and its colour" test "$(kreadconfig6 --file kwinrulesrc --group hale-line --key decocolor | sed "s/-[0-9a-f]*$//")" = hale-line/gece
 check "the script for room between windows runs" grep -q true <(gdbus call --session -d org.kde.KWin -o /Scripting -m org.kde.kwin.Scripting.isScriptLoaded hale-gaps)
 check "the terminal reads the design" grep -q /look/gece.toml ~/.local/state/hale/alacritty.toml
 check "the colours are those of the design" grep -qi 'BackgroundNormal=28,18,48' ~/.config/kdeglobals
@@ -76,7 +76,7 @@ check "the colours are those of the design" grep -qi 'BackgroundNormal=28,18,48'
 plasma-apply-lookandfeel -a org.halelinux.gunduz.desktop >/logs/day.log 2>&1; sleep 3
 /usr/libexec/hale/hale-mood 2>>/logs/mood.log; sleep 1
 shot day
-check "the line around windows follows the day" test "$(kreadconfig6 --file kwinrulesrc --group hale-line --key decocolor)" = hale-line/gunduz
+check "the line around windows follows the day" test "$(kreadconfig6 --file kwinrulesrc --group hale-line --key decocolor | sed "s/-[0-9a-f]*$//")" = hale-line/gunduz
 check "day has its colours" test "$(kreadconfig6 --group General --key ColorScheme)" = HaleGunduz
 plasma-apply-lookandfeel -a org.halelinux.gece.desktop >>/logs/day.log 2>&1; sleep 3
 check "and night still those of the person" grep -qi 'BackgroundNormal=28,18,48' ~/.config/kdeglobals

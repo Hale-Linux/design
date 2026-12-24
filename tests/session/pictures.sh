@@ -71,6 +71,7 @@ if (g > 0) {
 }
 workspace.activeWindow = t;"
     sleep 1.5
+    see tree plasmashell > "/logs/tree-$name.txt"
     shot "$name"
     hands press Meta wait 1400
     shot "$name-field"

@@ -187,9 +187,11 @@ func (p *Plasma) Look(id string) error {
 	if err := p.run("plasma-apply-lookandfeel", "--keep-auto", "--apply", id); err != nil {
 		return err
 	}
-	// It speaks of new icons only when their name in kdeglobals changed, and before the file is complete: title lines
-	// then keep the old ones now and then.
-	return p.bus.Emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", int32(0))
+	// It speaks of new icons before the files are complete. After two changes in a short time title lines and the
+	// settings for GTK kept the old ones, so everybody hears it once more.
+	icons := map[string][][]byte{"Icons": {[]byte("Theme")}}
+	return errors.Join(p.bus.Emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", int32(0)),
+		p.bus.Emit("/kdeglobals", "org.kde.kconfig.notify.ConfigChanged", icons))
 }
 
 func (p *Plasma) Follow() error { return p.run("/usr/libexec/hale/hale-mood") }

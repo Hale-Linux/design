@@ -30,7 +30,11 @@ var brought = map[plan.Slot]string{ // and the field that is about it
 // keepers notes what the person chose themselves, so that it can be put back.
 func (a *App) keepers(w want, work *todo) {
 	for s, field := range brought {
-		if v, err := a.setting(s); err == nil && v != nil && *v != "" && (field == "" || !slices.Contains(w.asked, field)) {
+		if field != "" && slices.Contains(w.asked, field) {
+			delete(work.Keep, s.String()) // it can be there from a change that did not get through
+			continue
+		}
+		if v, err := a.setting(s); err == nil && v != nil && *v != "" {
 			if work.Keep == nil {
 				work.Keep = map[string]string{}
 			}
@@ -68,12 +72,13 @@ func (a *App) tell(l *ledger, d schema.Flat, w want) []Note {
 	if !a.Desktop.Here() {
 		return []Note{later}
 	}
+	mine := a.chosen(l)
 	var notes []Note
 	left := todo{}
-	failed := func(err error) {
+	failed := func(err error, say Note) {
 		fmt.Fprintln(os.Stderr, "hale-design:", err)
-		if !slices.Contains(notes, later) {
-			notes = append(notes, later)
+		if !slices.Contains(notes, say) {
+			notes = append(notes, say)
 		}
 	}
 	var changed []plan.Slot
@@ -84,27 +89,18 @@ func (a *App) tell(l *ledger, d schema.Flat, w want) []Note {
 	}
 	if len(changed) > 0 {
 		if err := a.Desktop.Changed(changed); err != nil {
-			failed(err)
+			failed(err, later)
 		}
 	}
 	if work.Look {
-		id, ours := a.present()
-		if ours || slices.ContainsFunc(w.asked, func(p string) bool { return strings.HasPrefix(p, "colors") || p == "look" }) {
-			if !ours && id != plan.Looks["day"] {
-				id = plan.Looks["night"]
-			}
-			if err := a.Desktop.Look(id); err != nil {
-				failed(err)
-				left.Look, left.Keep = true, work.Keep
-			}
-			if err := a.putBack(work.Keep); err != nil {
-				failed(err)
-			}
+		if err := a.look(mine, w, work); err != nil {
+			failed(err, unseen)
+			left.Look, left.Keep = true, work.Keep
 		}
 	}
 	if work.Follow || work.Look {
 		if err := a.Desktop.Follow(); err != nil {
-			failed(err)
+			failed(err, later)
 			left.Follow = true
 		}
 	}
@@ -115,7 +111,7 @@ func (a *App) tell(l *ledger, d schema.Flat, w want) []Note {
 			continue
 		}
 		if err := a.Desktop.Write(part); err != nil {
-			failed(err)
+			failed(err, later)
 			for s, v := range part {
 				if left.Slots == nil {
 					left.Slots = map[string]string{}
@@ -134,7 +130,7 @@ func (a *App) tell(l *ledger, d schema.Flat, w want) []Note {
 		err = put(a.dir("ledger.json"), raw)
 	}
 	if err != nil {
-		failed(err)
+		failed(err, later)
 	}
 	return notes
 }

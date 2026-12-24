@@ -1,6 +1,7 @@
 package live
 
 import (
+	"context"
 	"errors"
 	"slices"
 	"strings"
@@ -34,6 +35,9 @@ func (p *Plasma) Changed(slots []plan.Slot) error {
 	}
 	for file, groups := range files {
 		send("/"+file, "org.kde.kconfig.notify.ConfigChanged", groups)
+	}
+	if has("kdeglobals", "AutomaticLookAndFeel", "LookAndFeelPackage") {
+		p.settle()
 	}
 	const settings = "org.kde.KGlobalSettings.notifyChange"
 	if has("kdeglobals", "font", "fixed", "activeFont") {
@@ -76,4 +80,12 @@ func (p *Plasma) closeGaps() error {
     if (t && t !== workspace.tilingForScreen(w.output).rootTile) t.padding = 0;
 }`
 	return p.windows(script)
+}
+
+// settle waits until the program that changes day and night by the clock has followed. It takes one message after the
+// other, so the answer to a question comes after everything that it was told before. Nobody there is fine as well.
+func (p *Plasma) settle() {
+	ctx, stop := context.WithTimeout(context.Background(), patience)
+	defer stop()
+	_ = p.bus.Object("org.kde.kded6", "/kded").CallWithContext(ctx, "org.kde.kded6.loadedModules", dbus.FlagNoAutoStart).Err
 }

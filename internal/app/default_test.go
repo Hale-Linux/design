@@ -40,6 +40,10 @@ func realRig(t *testing.T) *rig {
 	for id, of := range map[string]string{"org.halelinux.gece.desktop": "gece", "org.halelinux.gunduz.desktop": "gunduz"} {
 		copyInto(t, "../../../theme/lookandfeel/"+of+"/contents/defaults", share+"/plasma/look-and-feel/"+id+"/contents/defaults")
 	}
+	if err := r.desk.Look(plan.Looks["night"]); err != nil { // as the setup leaves it
+		t.Fatal(err)
+	}
+	r.desk.looks = nil
 	return r
 }
 

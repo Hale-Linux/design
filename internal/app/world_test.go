@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Hale-Linux/design/internal/kconf"
 	"github.com/Hale-Linux/design/internal/live"
 	"github.com/Hale-Linux/design/internal/plan"
 	"github.com/Hale-Linux/design/internal/schema"
@@ -21,6 +22,7 @@ type desktop struct {
 	t       *testing.T
 	away    bool
 	broken  string // calls of this name fail
+	rival   func() // somebody who writes while a look is put in place
 	values  map[string]string
 	names   map[string]string // actions of others: slot key and name for people
 	looks   []string
@@ -78,18 +80,51 @@ func (d *desktop) Owners(k string, except plan.Slot) (map[plan.Slot]string, erro
 
 func (d *desktop) Changed(s []plan.Slot) error { d.told = append(d.told, s...); return nil }
 
-// Look does what KDE does: it takes the values that a look brings out of the settings of the person.
+// Look does what KDE does: what a look brings along goes into the defaults and out of the settings of the person.
 func (d *desktop) Look(id string) error {
 	if d.broken == "look" {
 		return errors.New("no")
 	}
 	d.looks = append(d.looks, id)
-	path := filepath.Join(d.world.Config, "kdeglobals")
-	raw, err := os.ReadFile(path)
-	if err != nil {
+	if d.broken == "silent" { // KDE's program ends well and has done nothing
 		return nil
 	}
-	return os.WriteFile(path, []byte(strings.Replace(string(raw), "[Icons]\nTheme=Papirus\n", "", 1)), 0o600)
+	if d.rival != nil {
+		d.rival()
+	}
+	raw, err := os.ReadFile(filepath.Join(d.world.Data, "plasma/look-and-feel", id, "contents/defaults"))
+	if err != nil {
+		if raw, err = os.ReadFile(filepath.Join(d.world.Shared[0], "plasma/look-and-feel", id, "contents/defaults")); err != nil {
+			return err
+		}
+	}
+	look := kconf.Parse(raw)
+	for s := range brought {
+		v := look.Get(s.File+"]["+s.Group, s.Key)
+		if v == nil {
+			continue
+		}
+		if err := edit(filepath.Join(d.world.Config, "kdedefaults", s.File), s, v); err != nil {
+			return err
+		}
+		if err := edit(filepath.Join(d.world.Config, s.File), s, nil); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func edit(path string, s plan.Slot, v *string) error {
+	raw, err := os.ReadFile(path)
+	if err != nil && (v == nil || !errors.Is(err, fs.ErrNotExist)) {
+		return nil
+	}
+	f := kconf.Parse(raw)
+	f.Put(s.Group, s.Key, v)
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	return os.WriteFile(path, f.Bytes(), 0o600)
 }
 
 func (d *desktop) Follow() error { d.follows++; return nil }
@@ -146,6 +181,10 @@ func newRig(t *testing.T) *rig {
 		return ""
 	})
 	r := &rig{t: t, desk: newDesktop(t, w), root: root, tick: time.Second}
+	if err := r.desk.Look(plan.Looks["night"]); err != nil { // the setup of Hale puts a look in place
+		t.Fatal(err)
+	}
+	r.desk.looks = nil
 	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
 	r.App = &App{World: w, Desktop: r.desk, Fonts: func() []string { return []string{"Fira Sans", "Inter", "JetBrains Mono", "Schibsted Grotesk"} },
 		Now: func() time.Time { now = now.Add(r.tick); return now }}

@@ -1,0 +1,46 @@
+{
+  "title": {
+    "tr": "Kağıt",
+    "en": "Paper"
+  },
+  "about": {
+    "tr": "Beyaz kağıt, siyah yazı ve başka hiçbir şey",
+    "en": "White paper, black words and nothing else"
+  },
+  "design": {
+    "version": 1,
+    "name": "Kağıt",
+    "look": "day",
+    "colors": {
+      "day": {
+        "ground": "#F6F6F4",
+        "sheet": "#FFFFFF",
+        "text": "#1C1C1C",
+        "accent": "#4A4A4A",
+        "ring": "#1C1C1C"
+      },
+      "night": {
+        "ground": "#161616",
+        "text": "#EDEDED",
+        "accent": "#BDBDBD",
+        "ring": "#EDEDED"
+      }
+    },
+    "wallpaper": {
+      "kind": "color",
+      "color": "#ECECE8"
+    },
+    "strip": {
+      "height": 44,
+      "marks": "line"
+    },
+    "windows": {
+      "radius": 0
+    },
+    "motion": "fast",
+    "terminal": {
+      "prompt": "plain",
+      "padding": 20
+    }
+  }
+}

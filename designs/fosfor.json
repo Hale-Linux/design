@@ -1,0 +1,51 @@
+{
+  "title": {
+    "tr": "Fosfor",
+    "en": "Phosphor"
+  },
+  "about": {
+    "tr": "Eski bir ekranın yeşil ışığı, her yerde aynı genişlikte harfler",
+    "en": "The green light of an old screen, with letters of equal width everywhere"
+  },
+  "design": {
+    "version": 1,
+    "name": "Fosfor",
+    "look": "night",
+    "colors": {
+      "night": {
+        "ground": "#07100A",
+        "text": "#A8F0B8",
+        "accent": "#4BE37A",
+        "ring": "#4BE37A",
+        "orange": "#D7E36B"
+      },
+      "day": {
+        "ground": "#EDF5EE",
+        "text": "#12301B",
+        "accent": "#1B7A3C",
+        "ring": "#1B7A3C"
+      }
+    },
+    "fonts": {
+      "text": "JetBrains Mono",
+      "heading": "JetBrains Mono"
+    },
+    "wallpaper": {
+      "kind": "color",
+      "color": "#050B07"
+    },
+    "strip": {
+      "height": 40,
+      "clock": "24h"
+    },
+    "windows": {
+      "radius": 0,
+      "border": 4,
+      "gaps": 4
+    },
+    "motion": "off",
+    "terminal": {
+      "prompt": "plain"
+    }
+  }
+}

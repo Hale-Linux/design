@@ -1,0 +1,46 @@
+{
+  "title": {
+    "tr": "Lavanta",
+    "en": "Lavender"
+  },
+  "about": {
+    "tr": "Yumuşak pastel renkler, üstte yüzen çizgi, aralıklı pencereler",
+    "en": "Soft pastels, a floating strip at the top, windows with room between them"
+  },
+  "design": {
+    "version": 1,
+    "name": "Lavanta",
+    "look": "night",
+    "colors": {
+      "night": {
+        "ground": "#1F1D2E",
+        "text": "#E0DDF2",
+        "accent": "#C4A7E7",
+        "ring": "#EBBCBA",
+        "red": "#EB8FA5",
+        "green": "#9CCFB8",
+        "orange": "#F2C48D"
+      },
+      "day": {
+        "ground": "#F6F2FA",
+        "text": "#3A3350",
+        "accent": "#7A4FB0",
+        "ring": "#7A4FB0"
+      }
+    },
+    "strip": {
+      "position": "top",
+      "floating": true,
+      "height": 44
+    },
+    "windows": {
+      "radius": 12,
+      "border": 4,
+      "gaps": 12
+    },
+    "terminal": {
+      "padding": 18,
+      "prompt": "short"
+    }
+  }
+}

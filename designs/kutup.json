@@ -1,0 +1,44 @@
+{
+  "title": {
+    "tr": "Kutup",
+    "en": "Arctic"
+  },
+  "about": {
+    "tr": "Kar, buz ve soğuk mavi, üstte sakin bir çizgi",
+    "en": "Snow, ice and cold blue, with a calm strip at the top"
+  },
+  "design": {
+    "version": 1,
+    "name": "Kutup",
+    "look": "night",
+    "colors": {
+      "night": {
+        "ground": "#2A303C",
+        "text": "#E5E9F0",
+        "accent": "#88C0D0",
+        "ring": "#D8DEE9",
+        "red": "#F0A3AA",
+        "green": "#A3BE8C",
+        "orange": "#EBCB8B"
+      },
+      "day": {
+        "ground": "#EDF0F5",
+        "text": "#2B3240",
+        "accent": "#3B6C94",
+        "ring": "#3B6C94"
+      }
+    },
+    "wallpaper": {
+      "kind": "picture",
+      "name": "HaleFrost"
+    },
+    "strip": {
+      "position": "top",
+      "height": 48
+    },
+    "windows": {
+      "radius": 6,
+      "gaps": 8
+    }
+  }
+}

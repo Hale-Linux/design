@@ -115,7 +115,6 @@ func TestUndo(t *testing.T) {
 	all := r.entries()
 	r.good(r.Undo(all[2].ID)) // everything
 	r.equal("undo", drop(r.state()), drop(one))
-	l, _ := r.ledger(); t.Log(l.Taken, l.Slots, r.desk.values)
 	a := r.good(r.Undo(first.ID))
 	r.equal("undo of the first", r.state(), start)
 	if len(a.Notes) == 0 || !strings.Contains(a.Notes[len(a.Notes)-1].EN, "after it") {

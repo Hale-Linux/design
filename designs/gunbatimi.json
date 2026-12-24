@@ -1,0 +1,47 @@
+{
+  "title": {
+    "tr": "Gün batımı",
+    "en": "Sunset"
+  },
+  "about": {
+    "tr": "Koyu mor bir akşam, mercan rengi ışıklar",
+    "en": "A deep purple evening with coral lights"
+  },
+  "design": {
+    "version": 1,
+    "name": "Gün batımı",
+    "look": "night",
+    "colors": {
+      "night": {
+        "ground": "#1C1230",
+        "sheet": "#251840",
+        "text": "#F3E6FF",
+        "accent": "#FF7E93",
+        "ring": "#FFB37A",
+        "green": "#7FE0B8",
+        "orange": "#FFB37A"
+      },
+      "day": {
+        "ground": "#FFF1EC",
+        "text": "#40203A",
+        "accent": "#B23A5E",
+        "ring": "#B23A5E"
+      }
+    },
+    "strip": {
+      "floating": true,
+      "height": 56,
+      "opacity": 0.85
+    },
+    "windows": {
+      "radius": 10,
+      "border": 4,
+      "gaps": 10
+    },
+    "terminal": {
+      "opacity": 0.9,
+      "padding": 16,
+      "prompt": "short"
+    }
+  }
+}

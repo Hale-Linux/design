@@ -1,0 +1,45 @@
+{
+  "title": {
+    "tr": "Plak",
+    "en": "Record"
+  },
+  "about": {
+    "tr": "Eski plak kapakları gibi sıcak: kahve, krem ve turuncu, köşeli pencereler",
+    "en": "Warm like old record sleeves: coffee, cream and orange, with square windows"
+  },
+  "design": {
+    "version": 1,
+    "name": "Plak",
+    "look": "night",
+    "colors": {
+      "night": {
+        "ground": "#282420",
+        "text": "#EADBBF",
+        "accent": "#E08E45",
+        "ring": "#E9B44C",
+        "red": "#EC7F70",
+        "green": "#A9B665",
+        "orange": "#E9B44C"
+      },
+      "day": {
+        "ground": "#F7ECD3",
+        "text": "#3C312A",
+        "accent": "#A8501B",
+        "ring": "#A8501B"
+      }
+    },
+    "strip": {
+      "height": 52,
+      "clock": "24h",
+      "date": true
+    },
+    "windows": {
+      "radius": 0,
+      "border": 4
+    },
+    "terminal": {
+      "padding": 14,
+      "prompt": "plain"
+    }
+  }
+}

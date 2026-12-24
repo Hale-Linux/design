@@ -2,7 +2,6 @@ package app
 
 import (
 	"errors"
-	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -253,5 +252,3 @@ const everything = `{"name": "Mavi gece", "look": "day",
  "terminal": {"size": 12, "opacity": 0.8, "padding": 20, "prompt": "short"},
  "icons": "Papirus", "cursor": {"size": 32}, "motion": "fast",
  "keys": {"panel": "Meta+A", "stream": "Meta+M", "field": "Meta+Space", "app:org.mozilla.firefox.desktop": "Meta+T"}}`
-
-func fail(format string, args ...any) error { return fmt.Errorf(format, args...) }

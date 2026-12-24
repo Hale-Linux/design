@@ -1,0 +1,39 @@
+{
+  "title": {
+    "tr": "Nane",
+    "en": "Mint"
+  },
+  "about": {
+    "tr": "Tanıdık ve ferah: renkli simgeler, tarihli saat, nane yeşili",
+    "en": "Familiar and fresh: icons in colour, a clock with the date, mint green"
+  },
+  "design": {
+    "version": 1,
+    "name": "Nane",
+    "look": "day",
+    "colors": {
+      "day": {
+        "ground": "#EFF6F1",
+        "sheet": "#FFFFFF",
+        "text": "#22302A",
+        "accent": "#2F7D5B",
+        "ring": "#2F7D5B"
+      },
+      "night": {
+        "ground": "#1E2623",
+        "text": "#E3EDE7",
+        "accent": "#86CFAC",
+        "ring": "#86CFAC"
+      }
+    },
+    "strip": {
+      "height": 52,
+      "date": true,
+      "marks": "color",
+      "opacity": 1.0
+    },
+    "windows": {
+      "radius": 8
+    }
+  }
+}

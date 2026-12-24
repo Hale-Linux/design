@@ -1,0 +1,48 @@
+{
+  "title": {
+    "tr": "Cam",
+    "en": "Glass"
+  },
+  "about": {
+    "tr": "Buzlu cam arkasında deniz: saydam çizgi, yuvarlak köşeler",
+    "en": "The sea behind frosted glass: a translucent strip and round corners"
+  },
+  "design": {
+    "version": 1,
+    "name": "Cam",
+    "look": "day",
+    "colors": {
+      "day": {
+        "ground": "#EAF2F8",
+        "text": "#1D2B36",
+        "accent": "#1F6FA8",
+        "ring": "#1F6FA8"
+      },
+      "night": {
+        "ground": "#14202A",
+        "text": "#E2EEF6",
+        "accent": "#6FC1F0"
+      }
+    },
+    "wallpaper": {
+      "kind": "picture",
+      "name": "HaleSea"
+    },
+    "strip": {
+      "width": "compact",
+      "floating": true,
+      "height": 60,
+      "opacity": 0.6,
+      "marks": "color"
+    },
+    "windows": {
+      "radius": 16,
+      "blur": true,
+      "opacity": 0.95
+    },
+    "terminal": {
+      "opacity": 0.8,
+      "padding": 18
+    }
+  }
+}

@@ -179,13 +179,24 @@ func (a *App) freeKeys(work todo, l *ledger, d schema.Flat) (map[plan.Slot]strin
 		if err != nil {
 			continue
 		}
-		if _, ok := l.Taken[one.slot.String()]; !ok {
-			l.Taken[one.slot.String()] = now
-		}
 		if v, ok := out[one.slot]; ok {
 			now = v
 		}
 		out[one.slot] = without(now, one.key)
+		if one.ours() {
+			// One of Hale's own actions. Two of them never share a key in a design, so either it gets another one in this
+			// same change, or the person gave it this key elsewhere; then it goes back to its usual one.
+			if _, too := work.Slots[one.slot.String()]; !too {
+				if out[one.slot] == "" {
+					out[one.slot] = d.Text("keys."+one.slot.Key, schema.Keys[one.slot.Key])
+				}
+				notes = append(notes, one.moved(out[one.slot]))
+			}
+			continue
+		}
+		if _, ok := l.Taken[one.slot.String()]; !ok {
+			l.Taken[one.slot.String()], _ = a.Desktop.Read(one.slot)
+		}
 		notes = append(notes, one.note())
 	}
 	used := map[string]bool{}
@@ -200,7 +211,8 @@ func (a *App) freeKeys(work todo, l *ledger, d schema.Flat) (map[plan.Slot]strin
 		if !ok || s.File != plan.Key {
 			continue
 		}
-		if _, busy := out[s]; busy {
+		_, busy := out[s]
+		if _, own := d["keys."+s.Key]; busy || own {
 			continue
 		}
 		now, err := a.Desktop.Read(s)
@@ -233,6 +245,13 @@ type owner struct {
 	key, name string
 }
 
+// ours tells whether it is one of the actions that a design knows by name.
+func (o owner) ours() bool { _, ok := schema.Keys[o.slot.Key]; return ok }
+
+func (o owner) moved(to string) Note {
+	return Note{TR: fmt.Sprintf("%s daha önce “%s” içindi; onun tuşu artık %s.", o.key, o.name, to), EN: fmt.Sprintf("%s was for “%s” until now; that is %s from now on.", o.key, o.name, to)}
+}
+
 func (o owner) note() Note {
 	return Note{TR: fmt.Sprintf("%s daha önce “%s” içindi, artık değil. Geri alınca eski yerine döner.", o.key, o.name),
 		EN: fmt.Sprintf("%s was for “%s” until now. It goes back there when this is taken back.", o.key, o.name)}
@@ -262,7 +281,9 @@ func (a *App) owners(work todo) []owner {
 func (a *App) clashes(work todo) []Note {
 	var notes []Note
 	for _, o := range a.owners(work) {
-		notes = append(notes, o.note())
+		if !o.ours() {
+			notes = append(notes, o.note())
+		}
 	}
 	return notes
 }

@@ -1,0 +1,28 @@
+# github.com/Hale-Linux/brand v0.0.0 => ../brand
+## explicit; go 1.27
+github.com/Hale-Linux/brand
+# github.com/Hale-Linux/terminal v0.0.0 => ../terminal
+## explicit; go 1.27
+github.com/Hale-Linux/terminal/palette
+# github.com/Hale-Linux/theme v0.0.0 => ../theme
+## explicit; go 1.27
+github.com/Hale-Linux/theme/tools/gtk
+github.com/Hale-Linux/theme/tools/ink
+github.com/Hale-Linux/theme/tools/qml
+github.com/Hale-Linux/theme/tools/scheme
+github.com/Hale-Linux/theme/tools/tokens
+# github.com/godbus/dbus/v5 v5.2.4
+## explicit; go 1.20
+github.com/godbus/dbus/v5
+# golang.org/x/image v0.47.0
+## explicit; go 1.26.0
+golang.org/x/image/riff
+golang.org/x/image/vp8
+golang.org/x/image/vp8l
+golang.org/x/image/webp
+# golang.org/x/sys v0.49.0
+## explicit; go 1.26.0
+golang.org/x/sys/unix
+# github.com/Hale-Linux/brand => ../brand
+# github.com/Hale-Linux/terminal => ../terminal
+# github.com/Hale-Linux/theme => ../theme

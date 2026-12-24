@@ -169,27 +169,40 @@ func (p *Plasma) Owners(key string, except plan.Slot) (map[plan.Slot]string, err
 		}
 		return nil, err
 	}
-	component, action, err := p.action(except.Key)
-	widget := errors.Is(err, ErrNone) // its action has a number for a name, but nobody else has this key as its own
-	if err != nil && !widget {
-		return nil, err
-	}
-	mine := ""
-	if widget {
-		if mine, err = p.readKey(except.Key); err != nil && !errors.Is(err, ErrNone) {
-			return nil, err
-		}
-	}
 	out := map[plan.Slot]string{}
 	for _, f := range found {
-		if f.Component == component && f.Action == action || widget && mine == k.String() && strings.HasPrefix(f.Action, "activate widget ") {
+		slot := plan.Slot{File: plan.Key, Key: p.known(f, k.String())}
+		if slot == except {
 			continue
 		}
 		name := f.ActionName
 		if f.Action == "_launch" || name == "" {
 			name = f.ComponentName
 		}
-		out[plan.Slot{File: plan.Key, Key: "action:" + f.Component + "/" + f.Action}] = name
+		out[slot] = name
 	}
 	return out, nil
+}
+
+// known finds the name under which a design has an action, if it can have it.
+func (p *Plasma) known(f info, key string) string {
+	switch {
+	case f.Component == "Alacritty.desktop" && f.Action == "_launch":
+		return "terminal"
+	case f.Action == "_launch":
+		return "app:" + f.Component
+	}
+	for name := range schema.Keys {
+		component, action, err := p.action(name)
+		if err == nil && component == f.Component && action == f.Action {
+			return name
+		}
+		// The action of a widget has a number for a name, so its key tells which one it is.
+		if errors.Is(err, ErrNone) && strings.HasPrefix(f.Action, "activate widget ") {
+			if now, err := p.readKey(name); err == nil && now == key {
+				return name
+			}
+		}
+	}
+	return "action:" + f.Component + "/" + f.Action
 }

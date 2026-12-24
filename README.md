@@ -82,6 +82,9 @@ completes it or takes it back; there is nothing in between.
 `make build`, `make check`, `make install DESTDIR=… PREFIX=/usr`. The tests need no desktop: Plasma and KWin are played by
 a fake, and every change is also killed at each of its steps.
 
+`vendor/` holds copies of `brand`, `terminal` and `theme`. When these repositories lie next to this one, a test
+compares them; after a change over there, `go mod vendor` brings it here.
+
 The ready designs are loaded in every order, and each time every file has to be the one of a clean home.
 `tests/testdata/plasma-keys.tsv` has all keys of Plasma, to hold those of Hale against them; `tests/session/keys.sh`
 says when the list is out of date.

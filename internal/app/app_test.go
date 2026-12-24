@@ -63,8 +63,12 @@ func TestEverythingArrives(t *testing.T) {
 		t.Errorf("%s", raw)
 	}
 	scheme, _ := os.ReadFile(filepath.Join(r.World.Data, "color-schemes/HaleGece.colors"))
-	if !strings.Contains(string(scheme), "BackgroundNormal=26,27,38") || !strings.Contains(string(scheme), "\nframe=122,162,247\n") {
+	if !strings.Contains(string(scheme), "BackgroundNormal=26,27,38") {
 		t.Error("the colours are not in the scheme")
+	}
+	line, _ := os.ReadFile(filepath.Join(r.World.Data, "color-schemes/hale-line/gece.colors"))
+	if !strings.Contains(string(line), "\nframe=122,162,247\n") || !strings.Contains(string(line), "[Colors:Window]") || strings.Contains(string(line), "[Colors:Header]") {
+		t.Errorf("KWin would not see the colour of the line: %s", line)
 	}
 	var look plan.Look
 	raw, _ = os.ReadFile(r.lookFile())

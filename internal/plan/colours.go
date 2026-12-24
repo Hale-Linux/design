@@ -62,7 +62,6 @@ func (m *maker) tokensOf() error {
 func (m *maker) colours() error {
 	ink0, frame := m.has("colors"), m.has("windows.border")
 	paint := slices.Concat(ink0, frame)
-	var lines bytes.Buffer // for hale-mood, which hands them to the window manager
 	if len(ink0) > 0 || m.d.Number("windows.border", 1) >= 4 {
 		for _, s := range scheme.Both(m.tokens) {
 			mood, f := "day", m.moods.DayFrame
@@ -77,8 +76,9 @@ func (m *maker) colours() error {
 				f = colour.Lines(m.d, x, mood)
 			}
 			if f != nil {
-				s.Frame, s.FrameInactive = &f.Active, &f.Inactive
-				fmt.Fprintf(&lines, "%s %s %s\n", titles[mood][0], f.Active.CSV(), f.Inactive.CSV())
+				line := s
+				line.Frame, line.FrameInactive = &f.Active, &f.Inactive
+				m.file(filepath.Join(m.Data, "color-schemes/hale-line", titles[mood][0]+".colors"), headless(line.File()), paint)
 			}
 			m.file(filepath.Join(m.Data, "color-schemes", s.ID+".colors"), s.File(), paint)
 		}
@@ -94,13 +94,26 @@ func (m *maker) colours() error {
 			m.file(filepath.Join(m.Data, "org.kde.syntax-highlighting/themes/hale-"+i.Mood+".theme"), raw, ink0)
 		}
 	}
-	if lines.Len() > 0 {
-		m.file(filepath.Join(m.State, "look/frame"), lines.Bytes(), paint)
-	}
 	if len(ink0)+len(m.has("windows.radius")) > 0 {
 		m.file(filepath.Join(m.State, "look/gtk.css"), gtk.CSS(m.tokens), m.has("colors", "windows.radius"))
 	}
 	return m.packages(m.has("colors", "windows.border", "icons", "cursor.theme", "motion"))
+}
+
+// headless takes the colours for headers out of a colour scheme. KWin looks at the colour of the line around windows
+// only in a scheme without them. Only the window manager uses it: hale-mood tells it to.
+func headless(raw []byte) []byte {
+	var out []byte
+	skip := false
+	for line := range bytes.Lines(raw) {
+		if line[0] == '[' {
+			skip = bytes.HasPrefix(line, []byte("[Colors:Header]"))
+		}
+		if !skip {
+			out = append(out, line...)
+		}
+	}
+	return out
 }
 
 // packages lays a copy of the two looks over those of Hale. KDE reads the names of icons, pointer and window frame from

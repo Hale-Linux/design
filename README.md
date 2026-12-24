@@ -70,7 +70,8 @@ completes it or takes it back; there is nothing in between.
 | `~/.config/hale/look.json` | the finished values for the desktop, see below |
 | `~/.config/hale/designs/` | designs that the person saved |
 | `/usr/share/hale/designs/` | the ready ones: Lavanta, Plak, Kağıt, Cam, Fosfor, Kutup, Gün batımı, Nane |
-| `~/.local/state/hale/look/` | for `hale-mood` of `theme`: terminal, programs of GNOME, and the colour of the line around windows, for night and day |
+| `~/.local/state/hale/look/` | for `hale-mood` of `theme`: terminal and programs of GNOME, for night and day |
+| `~/.local/share/color-schemes/hale-line/` | the colour of the line around windows. `hale-mood` keeps a rule called `hale-line` in KWin that uses it |
 | `/usr/share/kwin/scripts/hale-gaps` | the room between windows |
 
 ## Build and test

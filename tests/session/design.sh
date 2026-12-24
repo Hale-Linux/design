@@ -23,7 +23,7 @@ shot before
 echo "note strip before: $(state)"
 state > /tmp/state-before
 key kwin "Window Close" > /tmp/close-before
-files > /tmp/files-before
+files > /tmp/files-before; cp -r ~/.config/gtk-4.0 /tmp/gtk-before; cp -r ~/.config/gtk-3.0 /tmp/gtk3-before
 grep -n . ~/.config/kdeglobals | head -30 > /logs/kdeglobals-before.txt
 
 check "the page for wallpapers finds those of Hale" test "$(readlink ~/.config/plasma-org.kde.plasma.desktop-appletsrc)" = plasma-org.halelinux.desktop-appletsrc
@@ -66,14 +66,16 @@ state > /tmp/state-design
 check "Meta+Q closes windows" grep -q "$((0x10000000 + 0x51))" <(key kwin "Window Close")
 wm > /logs/kwin-design.txt
 check "the window manager knows the thicker border" grep -q 'borderSize: 4' /logs/kwin-design.txt # Large
-check "and its colour" test "$(kreadconfig6 --group WM --key frame)" = 255,126,147
+check "and its colour" test "$(kreadconfig6 --file kwinrulesrc --group hale-line --key decocolor)" = hale-line/gece
 check "the script for room between windows runs" grep -q true <(gdbus call --session -d org.kde.KWin -o /Scripting -m org.kde.kwin.Scripting.isScriptLoaded hale-gaps)
 check "the terminal reads the design" grep -q /look/gece.toml ~/.local/state/hale/alacritty.toml
 check "the colours are those of the design" grep -qi 'BackgroundNormal=28,18,48' ~/.config/kdeglobals
 
 # Day and night keep working, with the colours of the person.
 plasma-apply-lookandfeel -a org.halelinux.gunduz.desktop >/logs/day.log 2>&1; sleep 3
+/usr/libexec/hale/hale-mood 2>>/logs/mood.log; sleep 1
 shot day
+check "the line around windows follows the day" test "$(kreadconfig6 --file kwinrulesrc --group hale-line --key decocolor)" = hale-line/gunduz
 check "day has its colours" test "$(kreadconfig6 --group General --key ColorScheme)" = HaleGunduz
 plasma-apply-lookandfeel -a org.halelinux.gece.desktop >>/logs/day.log 2>&1; sleep 3
 check "and night still those of the person" grep -qi 'BackgroundNormal=28,18,48' ~/.config/kdeglobals
@@ -97,9 +99,9 @@ shot after
 echo "note strip after: $(state)"
 check "the strip is as before" test "$(state)" = "$(cat /tmp/state-before)"
 check "the key that closes windows too" test "$(key kwin "Window Close")" = "$(cat /tmp/close-before)"
-check "the colour of the line around windows is gone" test -z "$(kreadconfig6 --group WM --key frame)"
+check "the colour of the line around windows is gone" test -z "$(kreadconfig6 --file kwinrulesrc --group General --key rules)"
 /usr/libexec/hale/hale-mood # as above
-files > /tmp/files-after
+files > /tmp/files-after; diff -r /tmp/gtk-before ~/.config/gtk-4.0 > /logs/gtk.diff; diff -r /tmp/gtk3-before ~/.config/gtk-3.0 >> /logs/gtk.diff
 grep -vE 'state/hale/(design|look)|config/hale/' /tmp/files-after | diff <(grep -vE 'state/hale/(design|look)|config/hale/' /tmp/files-before) - > /logs/files.diff
 check "and every file" test ! -s /logs/files.diff
 cp ~/.config/kdeglobals ~/.config/kwinrc ~/.config/kglobalshortcutsrc /logs/ 2>/dev/null

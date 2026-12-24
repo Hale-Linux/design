@@ -187,7 +187,17 @@ func (p *Plasma) Usual(s plan.Slot) (string, error) {
 	}
 	var usual []sequence
 	err = p.call(accel, accelPath, "org.kde.KGlobalAccel.defaultShortcutKeys", []string{component, action, "", ""}).Store(&usual)
-	return text(usual), err
+	return usualOf(component, action, text(usual)), err
+}
+
+// usualOf fills in the key from the maker where Plasma gives an action its key without calling it the usual one.
+func usualOf(component, action, told string) string {
+	for _, l := range laters {
+		if told == "" && l.component == component && l.action == action {
+			return l.key
+		}
+	}
+	return told
 }
 
 // info is KGlobalShortcutInfo.

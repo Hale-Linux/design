@@ -65,6 +65,48 @@ KDE, and what was there before, is noted in `~/.local/state/hale/design`. From t
 A change is prepared, noted and only then carried out. When the computer stops in the middle, the next command
 completes it or takes it back; there is nothing in between.
 
+## Planned for the version after 0.2
+
+**Nothing of this section is built.** It is the contract with the repository `desktop`, which draws it. `look.json` stays
+version 1: everything is added, and what is missing means the look of today. *Open* marks what is not agreed yet.
+
+**One form for every surface**: `strip`, `panel`, `field`, `stream` and each widget have
+
+- `radius` 0 to 64, or `corners` with `topLeft`, `topRight`, `bottomRight`, `bottomLeft`
+- `ground`, or `gradient` with 2 to 4 `colors` and an `angle`; `opacity` 0 to 1
+- `border` with `width` 0 to 12 and `color`; `shadow` with `size` 0 to 64, `x`, `y`, `color`, `opacity`
+- `blur`, which may have no effect: KWin has no known way to blur behind a free shape. The answer says so
+
+`look.json` has it finished: four corners, colours for night and day. The desktop limits a corner to half of the shorter side.
+
+**Strip**: `position` on all four edges, `length` 20 to 100 % with `align`, `margin` 0 to 64, `hiding` none, auto or dodge, and
+`islands`, lists of the parts clock, panel, field, apps, tray and stream. A part that is missing goes into the last island,
+and a note says so. `height` is its thickness: at the top and bottom 32 to 160 and at least the text and 12, at the side
+from 48, with text of double size from 72. `width` and `floating` stay valid.
+
+**Panel, field, stream**: `place`, `width` and `height`. The smallest sizes, times the text scale, are 320 x 360, 360 wide
+and 300 x 320; the largest is the screen less 48.
+
+**Widgets** are QML in a confined program outside of Plasma. `widgets.NAME` in `design.json` holds the place (`anchor`, `x`, `y`
+from there, `width`, `height`, `layer` desktop or above, `hidden`), the form, and the hash of the source.
+
+- A source is `main.qml` and `widget.json`, with at most 16 files, 256 KB of text and 1 MB in all, flat and without links.
+  `widget put NAME` takes a folder or `{"files": {"NAME": "TEXT"}}`; `widget show NAME` prints it with its last error
+- It is kept read-only under its hash for as long as a design or a change that can be taken back names it
+- Adding, changing, moving and removing are ordinary changes, with history and undo. Moving with the mouse is one change
+- Loading a design keeps the widgets of the person; those of the design come and go with it
+- At most 12, each at most 900 x 700 (*open: larger on the desktop layer*). They never get the keyboard. `above` lies below the strip,
+  sheets, approval and lock. The runner enforces this, not only the schema
+- `allows` names a host, or private data: media, calendar, tasks, weather, `file:NAME`. Both together are refused, and a widget
+  with a host runs apart from the others
+- The person grants `allows` in the approval of haled, for a name and a set of wishes. A new source with the same or fewer
+  wishes does not ask again. Removing the widget ends the grant, and an undo does not bring it back. A design never brings one
+- *Open*: the grant has to be kept where programs of the person cannot write, that is by haled
+
+**Words stay readable.** `design` calculates for each mood how much ground the words need, and sends the finished `opacity`. Against
+the brightest and darkest picture that is 0.54 to 0.70 for the text and 0.68 to 0.87 for quiet words in the designs of today.
+With `ink: "outline"` the words have an outline instead (*open: how it looks*).
+
 ## Files
 
 | file | content |

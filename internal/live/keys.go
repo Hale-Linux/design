@@ -1,0 +1,195 @@
+package live
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/Hale-Linux/design/internal/plan"
+	"github.com/Hale-Linux/design/internal/schema"
+	"github.com/godbus/dbus/v5"
+)
+
+const accel, accelPath = "org.kde.kglobalaccel", "/kglobalaccel"
+
+// sequence is a QKeySequence: up to four keys one after the other, of which we use one.
+type sequence struct{ Keys []int32 }
+
+func keysOf(value string) ([]sequence, error) {
+	out := []sequence{}
+	for one := range strings.SplitSeq(value, "; ") {
+		if one == "" {
+			continue
+		}
+		k, err := schema.ParseKey(one)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, sequence{[]int32{k.Qt(), 0, 0, 0}})
+	}
+	return out, nil
+}
+
+// text writes keys the way of schema.Key. A key that a design cannot name is written as its number.
+func text(all []sequence) string {
+	var out []string
+	for _, s := range all {
+		if len(s.Keys) > 0 && s.Keys[0] != 0 {
+			out = append(out, schema.KeyName(s.Keys[0]))
+		}
+	}
+	slices.Sort(out)
+	return strings.Join(out, "; ")
+}
+
+// The widgets of the strip that have a key, and the actions that go before them.
+var widgets = map[string]string{"panel": "org.halelinux.panel", "field": "org.halelinux.field", "stream": "org.halelinux.flow", "calendar": "org.halelinux.clock"}
+
+// action finds what a key of the design belongs to: an action of the service for keys, as component and name.
+func (p *Plasma) action(name string) (component, action string, err error) {
+	if app, ok := strings.CutPrefix(name, "app:"); ok {
+		return app, "_launch", nil
+	}
+	if a, ok := strings.CutPrefix(name, "action:"); ok {
+		component, action, ok = strings.Cut(a, "/")
+		if !ok {
+			return "", "", errors.New("unknown action " + a)
+		}
+		return component, action, nil
+	}
+	switch name {
+	case "terminal":
+		return "Alacritty.desktop", "_launch", nil
+	case "close":
+		return "kwin", "Window Close", nil
+	}
+	var components [][]string
+	if err := p.call(accel, accelPath, "org.kde.KGlobalAccel.allMainComponents").Store(&components); err != nil {
+		return "", "", err
+	}
+	for _, c := range components {
+		if len(c) == 0 {
+			continue
+		}
+		var actions [][]string
+		if p.call(accel, accelPath, "org.kde.KGlobalAccel.allActionsForComponent", []string{c[0], "", "", ""}).Store(&actions) != nil {
+			continue
+		}
+		for _, a := range actions {
+			if len(a) > 1 && a[1] == "hale-"+name {
+				return a[0], a[1], nil
+			}
+		}
+	}
+	if name == "field" {
+		return "plasmashell", "activate application launcher", nil
+	}
+	return "", "", ErrNone
+}
+
+func (p *Plasma) readKey(name string) (string, error) {
+	component, action, err := p.action(name)
+	if errors.Is(err, ErrNone) && widgets[name] != "" {
+		out, err := p.script(strip+`if (strip) for (const w of strip.widgets()) if (w.type === value) print("key:" + w.globalShortcut);`, widgets[name])
+		if err != nil {
+			return "", err
+		}
+		keys, ok := strings.CutPrefix(out, "key:")
+		if !ok {
+			return "", ErrNone
+		}
+		return normal(keys), nil
+	}
+	if err != nil {
+		return "", err
+	}
+	var now []sequence
+	err = p.call(accel, accelPath, "org.kde.KGlobalAccel.shortcutKeys", []string{component, action, "", ""}).Store(&now)
+	return text(now), err
+}
+
+func normal(keys string) string {
+	if k, err := schema.ParseKey(keys); err == nil {
+		return k.String()
+	}
+	return keys
+}
+
+func (p *Plasma) writeKey(name, value string) error {
+	keys, err := keysOf(value)
+	if err != nil {
+		return err
+	}
+	component, action, err := p.action(name)
+	if errors.Is(err, ErrNone) && widgets[name] != "" {
+		return p.done(strip+`if (strip) for (const w of strip.widgets()) if (w.type === value[0]) { w.globalShortcut = value[1]; print("done"); }`, []string{widgets[name], value})
+	}
+	if err != nil {
+		return err
+	}
+	id := []string{component, action, component, action}
+	if action == "_launch" {
+		// An application gets its place in the service when somebody asks for it; the names come from its desktop file.
+		if err := p.call(accel, accelPath, "org.kde.KGlobalAccel.doRegister", id).Err; err != nil {
+			return err
+		}
+	}
+	if err := p.call(accel, accelPath, "org.kde.KGlobalAccel.setForeignShortcutKeys", id, keys).Err; err != nil {
+		return err
+	}
+	now, err := p.readKey(name)
+	if err == nil && now != value {
+		return fmt.Errorf("the key of %s is %q and not %q", name, now, value)
+	}
+	return err
+}
+
+// info is KGlobalShortcutInfo.
+type info struct {
+	Action, ActionName, Component, ComponentName, Context, ContextName string
+	Keys, Defaults                                                     []int32
+}
+
+// Owners asks who listens to a key.
+func (p *Plasma) Owners(key string, except plan.Slot) (map[plan.Slot]string, error) {
+	if !p.Here() {
+		return nil, ErrAway
+	}
+	k, err := schema.ParseKey(key)
+	if err != nil {
+		return nil, err
+	}
+	var found []info
+	err = p.call(accel, accelPath, "org.kde.KGlobalAccel.globalShortcutsByKey", sequence{[]int32{k.Qt(), 0, 0, 0}}, struct{ Type int32 }{0}).Store(&found)
+	if err != nil {
+		var none dbus.Error
+		if errors.As(err, &none) && none.Name == "org.kde.kglobalaccel.NoSuchComponent" {
+			return nil, nil
+		}
+		return nil, err
+	}
+	component, action, err := p.action(except.Key)
+	widget := errors.Is(err, ErrNone) // its action has a number for a name, but nobody else has this key as its own
+	if err != nil && !widget {
+		return nil, err
+	}
+	mine := ""
+	if widget {
+		if mine, err = p.readKey(except.Key); err != nil && !errors.Is(err, ErrNone) {
+			return nil, err
+		}
+	}
+	out := map[plan.Slot]string{}
+	for _, f := range found {
+		if f.Component == component && f.Action == action || widget && mine == k.String() && strings.HasPrefix(f.Action, "activate widget ") {
+			continue
+		}
+		name := f.ActionName
+		if f.Action == "_launch" || name == "" {
+			name = f.ComponentName
+		}
+		out[plan.Slot{File: plan.Key, Key: "action:" + f.Component + "/" + f.Action}] = name
+	}
+	return out, nil
+}

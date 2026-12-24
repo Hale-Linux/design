@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [ { "Name": "Hale" } ],
+        "Description": "Keeps a distance between windows that are put side by side; switched on by hale-design",
+        "Description[tr]": "Yan yana konan pencerelerin arasını açık tutar; hale-design açar",
+        "EnabledByDefault": false,
+        "Icon": "preferences-system-windows",
+        "Id": "hale-gaps",
+        "License": "MIT",
+        "Name": "Hale: distance between windows",
+        "Name[tr]": "Hale: pencereler arası boşluk",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

@@ -26,6 +26,7 @@ type ledger struct {
 	Dirs   []string          `json:"dirs"`  // folders that were made
 	Digest string            `json:"digest"`
 	ID     string            `json:"id"`
+	Format int               `json:"format,omitempty"` // see older.go
 	// Todo is what the running desktop has not been told yet, because it was not there or the program was stopped.
 	Todo *todo `json:"todo,omitempty"`
 }

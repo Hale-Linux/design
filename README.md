@@ -20,12 +20,15 @@ refused, 64 for a command that does not exist.
 | `undo [ID]` | back to the state **before** that change; without ID, before the last one. Later changes go back too. That is a change of its own, so it can be undone |
 | `history` | the last changes, newest first |
 | `list`, `load [--dry-run] NAME`, `save NAME` | the ready designs and those of the person |
+| `widget put NAME [--dry-run] [FOLDER]` | adds a widget or gives it other files, from a folder or from JSON, see below |
+| `widget show NAME` | its files, its place, whether it runs, and what went wrong in it |
+| `widget move NAME [--dry-run]`, `widget remove NAME [--dry-run]` | another place or form, read as JSON; take it away |
 | `palette PICTURE` | the main colours of a PNG, JPEG or WebP picture in the home folder, and in `edge` those of its wallpaper from top to bottom, for `colors.*.sky` |
 | `refresh` | brings everything up to the defaults of the present Hale, does again what could not be done before, and takes the keys of Hale back from Plasma; the user unit runs it at login |
 
 An answer to a change has `ok`, `id` (for `undo`), `changed`, `text`, and `notes`: what was corrected, what could
 not be done just now and is tried again at the next login, and what shows only then. A refusal has `errors`, each with the field and a sentence that says what is possible
-instead. Going back to a state that is already there is no refusal: the answer is `ok` and has no `id`.
+instead. After a change `widgets` has the names of all widgets that are there; a widget command also says `new` and `title`. Going back to a state that is already there is no refusal: the answer is `ok` and has no `id`.
 
 ## What a design can hold
 
@@ -37,8 +40,9 @@ instead. Going back to a state that is already there is no refusal: the answer i
 - **strip**: edge, width, height, ground, clock, the applications on it
 - **windows**: border, room between them, buttons, title line, translucency
 - **wallpaper**, **fonts**, **terminal**, **icons**, **pointer**, **motion**, **keys**, and night or day
+- **widgets**: small things of the person's own on the desktop, see below
 
-`load` keeps what belongs to the person and not to a design: keys, size of text, size of the pointer and the
+`load` keeps what belongs to the person and not to a design: their widgets, keys, size of text, size of the pointer and the
 applications on the strip. Icons that are not installed are left out.
 
 **Limits of the window manager.** KWin rounds the corners of a window with a title line by about 5 pixels, whatever is
@@ -62,12 +66,43 @@ KDE, and what was there before, is noted in `~/.local/state/hale/design`. From t
 - a value that was changed elsewhere, for instance in the settings of Plasma, is left alone
 - `reset` gives back every file as it was, and removes those that were not there
 
+**Going back to the system before an update** loses nothing either. The older `hale-design` does not know the newer fields and
+drops them from `design.json` with the next change. So the whole design also lies in `whole.json` beside the notes, where
+an older one does not look. When the newer one is back, it puts in again what the older one could not know, also into the changes
+that were made meanwhile, so that these can be taken back. What was chosen in between wins, and a reset of everything stays one.
+An older one keeps fewer changes (0.2 has 30), so older ones than these cannot be taken back afterwards.
+
 A change is prepared, noted and only then carried out. When the computer stops in the middle, the next command
 completes it or takes it back; there is nothing in between.
 
+## Widgets
+
+A widget is a few files in QML, mostly written by the assistant, that `hale-widgets` of the repository `desktop` shows in a confined program
+outside of Plasma. That one also has the reference for writing them. `hale-design` checks and keeps the files, and says where
+they stand and what they look like.
+
+    hale-design widget put saat <<'END'
+    {"files": {"main.qml": "import QtQuick\nText { text: hale.data.time.text; color: hale.look.text }",
+               "widget.json": "{\"title\": {\"tr\": \"Saat\", \"en\": \"Clock\"}, \"data\": [\"time\"]}"},
+     "place": {"anchor": "top-left", "x": 40, "y": 40, "radius": 24, "opacity": 0.6}}
+    END
+
+- **Files**: `main.qml` and `widget.json`, and beside them only .qml, .js, .svg and .png; at most 16, 256 KB of text and 1 MB in all, no folders and
+  no links. A file is a text, `{"base64": "…"}`, or `{"keep": true}` for the one that is there. All files are sent each time.
+  They are kept under the hash of their content, for as long as a design or a change that can be taken back names it
+- **widget.json**: `title` (one text or `tr` and `en`, at most 40 letters), `data` (time, battery, cpu, memory, disk, net, volume), `every` (seconds between
+  two looks at it), `clicks` (it has something to press), `size` (`width`, `height`, `least`). Nothing else
+- **Place and form** are `widgets.NAME` in a design: `anchor`, `x`, `y`, `width`, `height`, `layer` (desktop or above), `hidden`, and
+  `radius` or `corners`, `ground` or `gradient`, `opacity`, `border`, `shadow`, `blur`. A colour is `#RRGGBB` or one that follows the design (`accent`, `sheet`, …).
+  `apply` changes them too, and `null` takes the widget away. A new one without a place gets free room at the right edge
+- At most 12. One may be larger than 900 x 700, on the layer `desktop` only
+- Every step is an ordinary change with history and `undo`. `load` leaves the widgets of the person where they are; those
+  that came with a ready design go with it, until the person changes their files
+- A ready design `NAME.json` brings its widgets in `NAME.widgets/WIDGET/`, and their places in `design.widgets`
+
 ## Planned for the version after 0.2
 
-**Nothing of this section is built.** It is the contract with the repository `desktop`, which draws it. `look.json` stays
+**Nothing of this section is built**, but the form is, for widgets. It is the contract with the repository `desktop`, which draws it. `look.json` stays
 version 1: everything is added, and what is missing means the look of today. *Open* marks what is not agreed yet.
 
 **One form for every surface**: `strip`, `panel`, `field`, `stream` and each widget have
@@ -87,23 +122,9 @@ from 48, with text of double size from 72. `width` and `floating` stay valid.
 **Panel, field, stream**: `place`, `width` and `height`. The smallest sizes, times the text scale, are 320 x 360, 360 wide
 and 300 x 320; the largest is the screen less 48.
 
-**Widgets** are QML in a confined program outside of Plasma. `widgets.NAME` in `design.json` holds the place (`anchor`, `x`, `y`
-from there, `width`, `height`, `layer` desktop or above, `hidden`), the form, and the hash of the source.
-
-- A source is `main.qml` and `widget.json`, with at most 16 files, 256 KB of text and 1 MB in all, flat and without links.
-  `widget put NAME` takes a folder or `{"files": {"NAME": "TEXT"}}`; `widget show NAME` prints it with its last error
-- It is kept read-only under its hash for as long as a design or a change that can be taken back names it
-- Adding, changing, moving and removing are ordinary changes, with history and undo. Moving with the mouse is one change
-- Loading a design keeps the widgets of the person; those of the design come and go with it
-- At most 12. `above` is at most 900 x 700 and lies below the strip, sheets, approval and lock. On the layer `desktop` one, and only
-  one, may be larger, up to the screen (*open: whether clicks pass through it to the desktop*). They never get the keyboard. The runner enforces this, not only the schema
-- `allows` names a host, or private data: media, calendar, tasks, weather, `file:NAME`. Both together are refused, and a widget
-  with a host runs apart from the others
-- The person grants `allows` in the approval of haled, for a name and a set of wishes. A new source with the same or fewer
-  wishes does not ask again. Removing the widget ends the grant, and an undo does not bring it back. A design never brings one
-- haled keeps the grant, owned by root, because every program of the person can write into the home. `look.json` carries only the
-  wishes, and `hale-widgets` asks haled. Until haled can do that there are only widgets without `allows`
-- *Open*: the watchdog that ends a widget in an endless loop, and what the part outside of the sandbox costs
+**Wishes of widgets**: `allows` names one host (`host:api.example.org`), or private data: media, calendar, tasks, weather.
+Both together are refused. The person grants them through haled, which keeps the grant as root for a name and a set of wishes. Removing
+the widget ends it; neither an undo nor a design brings one back. Until haled can do that, `allows` is refused.
 
 **Words stay readable.** `design` calculates for each mood how much ground the words need, and sends the finished `opacity`; where it
 is missing over a picture the desktop takes 0.87. Against
@@ -130,6 +151,8 @@ a fake, and every change is also killed at each of its steps.
 The ready designs are loaded in every order, and each time every file has to be the one of a clean home.
 `tests/testdata/plasma-keys.tsv` has all keys of Plasma, to hold those of Hale against them; `tests/session/keys.sh`
 says when the list is out of date.
+
+`tests/older.sh` goes back to the real program of 0.2 and forth again.
 
 `tests/session/design.sh` does it on a real Plasma without a screen. The harness is that of the repository `desktop`,
 with a folder in which `brand`, `theme`, `terminal` and `design` are installed; the program has to lie at
@@ -170,6 +193,16 @@ not exist while the person has no design, and is replaced in one step when somet
     "clock": "24h", "date": false, "apps": ["org.mozilla.firefox.desktop"], "marks": "color"
   },
   "wallpaper": {"kind": "sky", "halo": true},
+  "widgets": [{
+    "id": "saat", "hash": "…", "path": "/home/…/.local/share/hale/design/widgets/…", "title": {"tr": "Saat", "en": "Clock"},
+    "anchor": "top-right", "x": 24, "y": 24, "width": 280, "height": 160, "layer": "desktop", "hidden": false,
+    "form": {
+      "corners": [5, 5, 5, 5], "ground": {"night": "#212328", "day": "#FFFFFF"}, "gradient": null, "opacity": 1,
+      "border": {"width": 1, "color": {"night": "#ECE9E31A", "day": "#2A272329"}}, "shadow": null, "blur": false,
+      "ink": {"night": {"text": "#ECE9E3", "text2": "#CFCBC3", "text3": "#ABA79F", "accent": "#C6A06A"}, "day": {"…": "the same names"}},
+      "outline": {"night": false, "day": false}
+    }
+  }],
   "keys": {"field": "Meta", "panel": "Meta+M", "stream": "Meta+A", "calendar": "Meta+C",
            "terminal": "Meta+Return", "close": "Alt+F4",
            "app:org.mozilla.firefox.desktop": "Meta+B"}
@@ -194,6 +227,12 @@ not exist while the person has no design, and is replaced in one step when somet
 | `strip.apps` | desktop files, in order; missing when the person did not choose any: then the desktop's own apply |
 | `strip.marks` | how the apps are drawn: `color`, with their own icons, or `line`: in one colour |
 | `wallpaper` | which kind it is, whether the halo shows, and the plain `color` when there is one. The wallpaper itself has its settings from Plasma |
+| `widgets` | missing when there are none; sorted by name. `x` and `y` count from the anchor into the screen, from the middle to the right and down |
+| `form.corners` | top left, top right, bottom right, bottom left. The reader limits each to half of the shorter side |
+| `form.gradient` | `angle` (180 from top to bottom, 90 from left to right) and `colors` for `night` and `day`; `ground` is then its first colour |
+| `form.shadow` | `size`, `x`, `y`, `color` for night and day, `opacity` |
+| `form.ink` | colours of words that can be read on this ground |
+| `form.outline` | no colour can be read on everything that may lie behind, so the words need a line around them |
 | `keys` | for showing them. The strings are those of Qt (`Meta+Shift+B`). The field and the panel always have one |
 
 **Who sets what.** `hale-design` moves the panel itself through Plasma's scripting (edge, height, length,

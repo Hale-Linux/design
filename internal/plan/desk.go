@@ -181,6 +181,7 @@ type Look struct {
 	Strip   map[string]any               `json:"strip"`
 	Paper   map[string]any               `json:"wallpaper"`
 	Keys    map[string]string            `json:"keys"`
+	Widgets []Widget                     `json:"widgets,omitempty"`
 }
 
 func (m *maker) look() error {
@@ -220,6 +221,7 @@ func (m *maker) look() error {
 	for _, p := range m.has("keys") {
 		l.Keys[strings.TrimPrefix(p, "keys.")] = d.Text(p, "")
 	}
+	l.Widgets = m.widgets()
 	m.t.Look = l
 	return nil
 }

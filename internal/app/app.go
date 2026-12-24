@@ -48,6 +48,11 @@ type Answer struct {
 	ID      string           `json:"id,omitempty"`
 	Text    *Note            `json:"text,omitempty"`
 	Errors  []schema.Problem `json:"errors,omitempty"`
+	// About a widget: whether it was not there before, and what it is called.
+	New   *bool `json:"new,omitempty"`
+	Title *Note `json:"title,omitempty"`
+	// Widgets are the names of all that are there after a change. haled ends the permissions of all others.
+	Widgets *[]string `json:"widgets,omitempty"`
 }
 
 func refuse(p ...schema.Problem) Answer { return Answer{Errors: p} }
@@ -97,6 +102,7 @@ type want struct {
 	name   Note
 	back   map[string]*string // where to go back to instead of the default, for undo
 	dry    bool               // only say what would happen
+	said   *Note              // the sentence for the history, when it is not one about fields
 }
 
 func (w want) isAsked(from []string) bool {
@@ -118,6 +124,9 @@ func (a *App) real(before schema.Flat, w want) (Answer, error) {
 	}
 	digest := t.Digest()
 	ans := Answer{OK: true, Changed: schema.Changed(before, w.design)}
+	if !w.dry {
+		ans.Widgets = widgetNames(w.design)
+	}
 	if w.kind == "refresh" && digest == l.Digest && l.Todo == nil {
 		return ans, nil
 	}
@@ -174,6 +183,9 @@ func (a *App) real(before schema.Flat, w want) (Answer, error) {
 		}
 	}
 	l.Digest, l.ID = digest, id
+	if err := a.keepWhole(&c, w.design, &l, id); err != nil {
+		return Answer{}, err
+	}
 	l.Todo = nil
 	if len(work.Slots)+len(work.Changed) > 0 || work.Look || work.Follow {
 		l.Todo = &work
@@ -184,6 +196,11 @@ func (a *App) real(before schema.Flat, w want) (Answer, error) {
 	a.clean()
 	ans.Notes = append(ans.Notes, a.tell(&l, w.design, w)...)
 	return ans, nil
+}
+
+func widgetNames(d schema.Flat) *[]string {
+	names := append([]string{}, d.Widgets()...)
+	return &names
 }
 
 // about drops sentences about corrections that were said before: only what was asked for now is news.

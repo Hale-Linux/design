@@ -16,6 +16,7 @@ import (
 	"github.com/Hale-Linux/design/internal/live"
 	"github.com/Hale-Linux/design/internal/plan"
 	"github.com/Hale-Linux/design/internal/schema"
+	"github.com/Hale-Linux/design/internal/widget"
 )
 
 const usage = `usage: hale-design COMMAND
@@ -30,6 +31,10 @@ const usage = `usage: hale-design COMMAND
   load [--dry-run] NAME       take one of them
   save NAME                   keep the present one
   palette PICTURE             the main colours of a picture
+  widget put NAME [--dry-run] [FOLDER]   a widget from a folder, or from JSON: {"files": …, "place": …}
+  widget show NAME            its files, its place, and what went wrong in it
+  widget move NAME [--dry-run] < JSON    another place or form
+  widget remove NAME [--dry-run]         take it away
   refresh                     bring everything up to the present defaults (at login)
 `
 
@@ -74,7 +79,7 @@ func run(args []string) (any, error) {
 	a := app.App{World: world, Desktop: &live.Plasma{Config: world.Config}, Fonts: fonts, Now: time.Now, Step: func(string) {}}
 	cmd, rest := args[0], args[1:]
 	dry := false
-	if at := slices.Index(rest, "--dry-run"); at >= 0 && slices.Contains([]string{"apply", "reset", "load"}, cmd) {
+	if at := slices.Index(rest, "--dry-run"); at >= 0 && slices.Contains([]string{"apply", "reset", "load", "widget"}, cmd) {
 		dry, rest = true, slices.Delete(slices.Clone(rest), at, at+1)
 	}
 	if slices.ContainsFunc(rest, func(s string) bool { return strings.HasPrefix(s, "-") }) {
@@ -82,7 +87,7 @@ func run(args []string) (any, error) {
 	}
 	switch {
 	case cmd == "schema" && len(rest) == 0:
-		return schema.Describe()
+		return a.Schema()
 	case cmd == "show" && len(rest) == 0:
 		return a.Show()
 	case cmd == "apply" && len(rest) == 0:
@@ -99,10 +104,36 @@ func run(args []string) (any, error) {
 		return a.Load(rest[0], dry)
 	case cmd == "save" && len(rest) == 1:
 		return a.Save(rest[0])
+	case cmd == "widget" && len(rest) >= 2:
+		return widgets(&a, rest[0], rest[1], rest[2:], dry)
 	case cmd == "palette" && len(rest) == 1:
 		return a.Palette(rest[0])
 	case cmd == "refresh" && len(rest) == 0:
 		return a.Refresh()
+	}
+	return nil, errUsage
+}
+
+func widgets(a *app.App, what, name string, rest []string, dry bool) (any, error) {
+	switch {
+	case what == "put" && len(rest) == 0:
+		in, err := widget.Read(os.Stdin)
+		if err != nil {
+			return app.Answer{Errors: []schema.Problem{{Field: "files", Text: err.Error()}}}, nil
+		}
+		return a.PutWidget(name, in, dry)
+	case what == "put" && len(rest) == 1:
+		files, err := widget.Folder(rest[0])
+		if err != nil {
+			return app.Answer{Errors: []schema.Problem{{Field: "files", Text: err.Error()}}}, nil
+		}
+		return a.PutWidget(name, widget.Input{Files: files}, dry)
+	case what == "show" && len(rest) == 0 && !dry:
+		return a.ShowWidget(name)
+	case what == "move" && len(rest) == 0:
+		return a.MoveWidget(name, os.Stdin, dry)
+	case what == "remove" && len(rest) == 0:
+		return a.RemoveWidget(name, dry)
 	}
 	return nil, errUsage
 }

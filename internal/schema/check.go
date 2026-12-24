@@ -80,6 +80,13 @@ func (f Field) check(p string, v any) (any, string) {
 			return nil, "it has to be a colour like \"#1A1B26\": # and six hexadecimal digits"
 		}
 		return strings.ToUpper(s), ""
+	case paint:
+		return checkPaint(v)
+	case source:
+		if s, ok := v.(string); ok && sourceHash.MatchString(s) {
+			return s, ""
+		}
+		return nil, "this is not the mark of a version"
 	case list:
 		return checkList(p, v)
 	case key:
@@ -133,6 +140,19 @@ func checkList(p string, v any) (any, string) {
 		}
 		return out, ""
 	}
+	if strings.HasSuffix(p, ".gradient.colors") {
+		if len(l) < 2 || len(l) > 4 {
+			return nil, "it has to be two to four colours; one colour alone is ground"
+		}
+		for _, one := range l {
+			c, text := checkPaint(one)
+			if text != "" {
+				return nil, "every entry: " + text
+			}
+			out = append(out, c)
+		}
+		return out, ""
+	}
 	if strings.HasSuffix(p, ".sky") {
 		if len(l) < 1 || len(l) > 3 {
 			return nil, "it has to be one to three colours, from top to bottom; null takes the field back"
@@ -148,6 +168,17 @@ func checkList(p string, v any) (any, string) {
 		out = append(out, strings.ToUpper(s))
 	}
 	return out, ""
+}
+
+func checkPaint(v any) (any, string) {
+	s, _ := v.(string)
+	if slices.Contains(Paints, s) {
+		return s, ""
+	}
+	if !hexColour.MatchString(s) {
+		return nil, "it has to be a colour like \"#1A1B26\", or one of " + strings.Join(Paints, ", ")
+	}
+	return strings.ToUpper(s), ""
 }
 
 func checkKey(p string, v any) (any, string) {
@@ -179,7 +210,7 @@ func checkKey(p string, v any) (any, string) {
 
 // Whole looks at a finished design: what no single field can tell.
 func Whole(d Flat) []Problem {
-	var bad []Problem
+	bad := wholeWidgets(d)
 	switch d.Text("wallpaper.kind", "sky") {
 	case "picture":
 		_, name := d["wallpaper.name"]

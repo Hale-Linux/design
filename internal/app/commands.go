@@ -17,18 +17,25 @@ import (
 
 // begin locks, takes back what was left half done and reads the design.
 func (a *App) begin() (d schema.Flat, bad []schema.Problem, done func(), err error) {
-	done, err = a.lock()
+	unlock, err := a.lock()
 	if err != nil {
 		return nil, nil, nil, err
 	}
+	defer func() {
+		if done == nil { // whatever happened, nobody else shall wait for it
+			unlock()
+		}
+	}()
 	if err = a.recover(); err == nil {
+		err = a.meet()
+	}
+	if err == nil {
 		d, bad, err = a.design()
 	}
 	if err != nil {
-		done()
 		return nil, nil, nil, err
 	}
-	return d, bad, done, nil
+	return d, bad, unlock, nil
 }
 
 // Apply lays a part over the design.
@@ -38,7 +45,7 @@ func (a *App) Apply(r io.Reader, dry bool) (Answer, error) {
 		return refuse(schema.Problem{Field: "design", Text: err.Error()}), nil
 	}
 	part, bad := schema.Check(raw)
-	if len(bad) > 0 {
+	if bad = append(bad, schema.Fixed(part)...); len(bad) > 0 {
 		return refuse(bad...), nil
 	}
 	before, broken, done, err := a.begin()
@@ -46,6 +53,11 @@ func (a *App) Apply(r io.Reader, dry bool) (Answer, error) {
 		return Answer{}, err
 	}
 	defer done()
+	wanted := part.Clone()
+	maps.DeleteFunc(wanted, func(_ string, v any) bool { return v == nil })
+	if bad := strangers(before, wanted); len(bad) > 0 {
+		return refuse(bad...), nil
+	}
 	ans, err := a.lay(before, part, want{kind: "apply", dry: dry})
 	ans.Notes = append(ans.Notes, dropped(broken)...)
 	return ans, err
@@ -54,6 +66,7 @@ func (a *App) Apply(r io.Reader, dry bool) (Answer, error) {
 // lay checks and does what Apply and Load have in common. A part that names a picture or a colour means that kind of
 // wallpaper, and what belongs to another kind goes.
 func (a *App) lay(before, part schema.Flat, w want) (Answer, error) {
+	schema.Instead(part)
 	for _, one := range [][2]string{{"wallpaper.name", "wallpaper.file"}, {"wallpaper.file", "wallpaper.name"}} {
 		if part[one[0]] != nil {
 			if _, both := part[one[1]]; !both {
@@ -247,7 +260,8 @@ func (a *App) Reset(fields []string, dry bool) (Answer, error) {
 	for _, f := range fields {
 		null[f] = nil
 	}
-	if _, bad := schema.Check(null); len(bad) > 0 {
+	if _, bad := schema.Check(null); len(bad)+len(schema.Fixed(null)) > 0 {
+		bad = append(bad, schema.Fixed(null)...)
 		return refuse(bad...), nil
 	}
 	before, _, done, err := a.begin()
@@ -297,7 +311,7 @@ func (a *App) Undo(id string) (Answer, error) {
 	}
 	changed := schema.Changed(before, after)
 	if len(changed) == 0 {
-		return Answer{OK: true, Text: &Note{TR: "Görünüm zaten o zamanki gibi.", EN: "The look is already as it was then."}}, nil
+		return Answer{OK: true, Widgets: widgetNames(before), Text: &Note{TR: "Görünüm zaten o zamanki gibi.", EN: "The look is already as it was then."}}, nil
 	}
 	back := map[string]*string{}
 	for _, e := range all[:at+1] { // the oldest has the last word
@@ -332,6 +346,7 @@ func (a *App) Show() (any, error) {
 	t.Look.ID = l.ID
 	out["result"] = t.Look
 	out["mood"], out["choice"] = a.mood()
+	out["widgets"] = a.widgets(d)
 	out["can_undo"] = len(a.entries()) > 0
 	return out, nil
 }

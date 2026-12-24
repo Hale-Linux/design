@@ -23,6 +23,8 @@ const (
 	colour kind = "colour"
 	list   kind = "list"
 	key    kind = "key"
+	paint  kind = "colour or its name"
+	source kind = "set by itself"
 )
 
 // Field is one choice.
@@ -119,6 +121,7 @@ func Fields() map[string]Field {
 	for name, def := range Keys {
 		f["keys."+name] = Field{Kind: key, Default: def, About: keyAbout[name]}
 	}
+	widgetFields(f)
 	return f
 }
 
@@ -135,7 +138,10 @@ func find(p string) (Field, bool) {
 	if name, ok := strings.CutPrefix(p, "keys.app:"); ok {
 		return appKey, desktopFile.MatchString(name)
 	}
-	f, ok := fields[p]
+	if strings.HasPrefix(p, "widgets."+anyWidget) {
+		return Field{}, false
+	}
+	f, ok := fields[general(p)]
 	return f, ok
 }
 
@@ -149,14 +155,20 @@ var Protected = []string{
 }
 
 // Describe writes the whole schema for the assistant.
-func Describe() ([]byte, error) {
+// guide is the reference for the files of a widget, as the program that shows them delivers it. It may be missing.
+func Describe(guide []byte) ([]byte, error) {
 	all := Fields()
 	all["keys.app:NAME.desktop"] = appKey
-	return json.MarshalIndent(map[string]any{
+	for p := range all {
+		if at, ok := strings.CutPrefix(p, "widgets."+anyWidget+"."); ok && (at == "source" || at == "design") {
+			delete(all, p)
+		}
+	}
+	out := map[string]any{
 		"about": "A design holds only what differs from the default. Send the fields that shall change to `apply`; dots mean objects inside objects, " +
 			"null takes a field back. Colours are #RRGGBB. Colours that are not given are derived, so ground, text and accent are enough; " +
 			"words that could not be read are corrected and the answer says so. night colours are dark, day colours are light. " +
-			"To follow a picture: `palette FILE` for its colours, then choose look, colours, wallpaper, strip, windows, terminal. `edge` are the colours of its wallpaper from top to bottom: they belong into colors.night.sky or colors.day.sky, and a flat ground is wallpaper.kind color. Windows side by side: windows.gaps. A thin coloured frame: windows.border 4 and colors.*.accent.",
+			"To follow a picture: `palette FILE` for its colours, then choose look, colours, wallpaper, strip, windows, terminal. `edge` are the colours of its wallpaper from top to bottom: they belong into colors.night.sky or colors.day.sky, and a flat ground is wallpaper.kind color. Something new on the desktop, like a clock, a meter or a note, is a widget: `widget put NAME` with its files, then widgets.NAME for its place and form. Windows side by side: windows.gaps. A thin coloured frame: windows.border 4 and colors.*.accent.",
 		"example": json.RawMessage(`{"name": "Mavi gece", "look": "night", "colors": {"night": {"ground": "#1A1B26", "text": "#C0CAF5", "accent": "#7AA2F7"}},` +
 			` "strip": {"position": "top", "height": 44}, "windows": {"gaps": 12, "border": 4}, "keys": {"app:org.mozilla.firefox.desktop": "Meta+B"}}`),
 		"fields": all,
@@ -166,7 +178,11 @@ func Describe() ([]byte, error) {
 		},
 		"not possible": []string{
 			"corners of windows rounder than about 5 pixels", "borders with a colour gradient", "windows that arrange themselves (gaps apply to windows put side by side by hand or with Meta and the arrows)",
-			"other shapes of the strip than full and compact", "the look of the login, the lock screen and of the question for a permission: they are the same for everybody",
+			"widgets that read files or the network, or that take the keyboard", "other shapes of the strip than full and compact", "the look of the login, the lock screen and of the question for a permission: they are the same for everybody",
 		},
-	}, "", "  ")
+	}
+	if json.Valid(guide) {
+		out["widgets"] = json.RawMessage(guide)
+	}
+	return json.MarshalIndent(out, "", "  ")
 }

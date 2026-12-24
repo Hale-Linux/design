@@ -36,12 +36,15 @@ func unknown(p string, group bool) string {
 	if _, ok := find(p); ok {
 		return ""
 	}
-	if group {
+	if group && !strings.HasPrefix(p, "widgets."+anyWidget) {
 		for k := range fields {
-			if strings.HasPrefix(k, p+".") {
+			if strings.HasPrefix(k, general(p)+".") {
 				return ""
 			}
 		}
+	}
+	if name, _, ok := Widget(p); !ok && strings.HasPrefix(p, "widgets.") {
+		return "“" + cut(name) + "” cannot be the name of a widget: small letters a to z, digits and -, a letter first, at most 32"
 	}
 	words := strings.FieldsFunc(strings.ToLower(p), func(r rune) bool { return r == '.' || r == '_' || r == '-' || r == ':' || r == ' ' })
 	for _, w := range words {
@@ -63,7 +66,7 @@ func unknown(p string, group bool) string {
 			}
 		}
 	}
-	if near := nearest(p); near != "" {
+	if near := nearest(general(p)); near != "" {
 		return "there is no such field. Did you mean " + near + "? `schema` shows all of them"
 	}
 	return "there is no such field; `schema` shows all of them"

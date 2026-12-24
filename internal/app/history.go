@@ -58,7 +58,7 @@ func (a *App) History() any {
 	return map[string]any{"ok": true, "history": out}
 }
 
-// clean forgets the oldest changes, and pictures that no design knows any more.
+// clean forgets the oldest changes, and pictures and widgets that no design knows any more.
 func (a *App) clean() {
 	all := a.entries()
 	for i, e := range all {
@@ -66,12 +66,17 @@ func (a *App) clean() {
 			os.Remove(a.entryFile(e.ID))
 		}
 	}
-	pictures, _ := os.ReadDir(a.World.Pictures())
-	if len(pictures) == 0 {
+	kept := map[string][]os.DirEntry{}
+	for _, dir := range []string{a.World.Pictures(), a.World.Widgets()} {
+		if found, _ := os.ReadDir(dir); len(found) > 0 {
+			kept[dir] = found
+		}
+	}
+	if len(kept) == 0 {
 		return
 	}
 	var known strings.Builder
-	files := []string{a.designFile()}
+	files := []string{a.designFile(), a.wholeFile()}
 	for _, dir := range []string{a.dir("history"), a.savedDir()} {
 		more, _ := filepath.Glob(dir + "/*.json")
 		files = append(files, more...)
@@ -86,16 +91,18 @@ func (a *App) clean() {
 		}
 		known.Write(raw)
 	}
-	for _, p := range pictures {
-		if !strings.Contains(known.String(), p.Name()) {
-			os.Remove(filepath.Join(a.World.Pictures(), p.Name()))
+	for dir, found := range kept {
+		for _, p := range found {
+			if !strings.Contains(known.String(), p.Name()) {
+				os.RemoveAll(filepath.Join(dir, p.Name()))
+			}
 		}
 	}
 }
 
 var groups = []struct{ prefix, tr, en string }{
 	{"look", "gece ve gündüz", "night and day"}, {"colors", "renkler", "colours"}, {"fonts", "yazılar", "text"},
-	{"wallpaper", "duvar kağıdı", "wallpaper"}, {"strip", "masaüstündeki çizgi", "the strip"}, {"windows", "pencereler", "windows"},
+	{"wallpaper", "duvar kağıdı", "wallpaper"}, {"strip", "masaüstündeki çizgi", "the strip"}, {"widgets", "masaüstündeki parçalar", "the widgets"}, {"windows", "pencereler", "windows"},
 	{"terminal", "komut penceresi", "the window for commands"}, {"icons", "simgeler", "icons"}, {"cursor", "imleç", "the pointer"},
 	{"motion", "hareketler", "motion"}, {"keys", "kısayollar", "shortcuts"}, {"name", "adı", "its name"},
 }
@@ -103,6 +110,8 @@ var groups = []struct{ prefix, tr, en string }{
 // sentence says for the stream and for Hale Merkezi what a change did.
 func sentence(w want, changed []string) Note {
 	switch {
+	case w.said != nil:
+		return *w.said
 	case w.kind == "reset" && len(w.design) == 0:
 		return Note{TR: "Görünüm varsayılana döndü.", EN: "The look went back to the default."}
 	case w.kind == "load":

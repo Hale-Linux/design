@@ -68,14 +68,21 @@ func TestDefaultsAreWhatHaleDelivers(t *testing.T) {
 	plain := realRig(t)
 	plain.apply(`{"name": "nothing but a name"}`)
 	want := fmt.Sprint(plain.looks())
+	clock := realRig(t)
+	clock.put("saat", saat, "")
+	withClock := strings.ReplaceAll(fmt.Sprint(clock.looks()), clock.root, "")
 	for p, f := range schema.Fields() {
 		if f.Default == nil || f.Default == "" || p == "version" {
 			continue
 		}
-		r := realRig(t)
+		r, want := realRig(t), want
+		if field, ok := strings.CutPrefix(p, "widgets.NAME."); ok {
+			p, want = "widgets.saat."+field, withClock
+			r.put("saat", saat, "")
+		}
 		part, _ := json.Marshal(schema.Flat{p: f.Default}.Tree())
 		r.apply(string(part))
-		if got := fmt.Sprint(r.looks()); got != want {
+		if got := strings.ReplaceAll(fmt.Sprint(r.looks()), r.root, ""); got != want {
 			t.Errorf("%s: look.json is\n%s\nand not\n%s", p, got, want)
 		}
 		l, err := r.ledger()

@@ -236,7 +236,7 @@ func TestABrokenDesignFile(t *testing.T) {
 }
 
 func TestTheExampleWorks(t *testing.T) {
-	raw, err := schema.Describe()
+	raw, err := schema.Describe(nil)
 	if err != nil {
 		t.Fatal(err)
 	}

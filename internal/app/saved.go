@@ -19,6 +19,8 @@ type Ready struct {
 	Title  Note           `json:"title"`
 	About  Note           `json:"about"`
 	Design map[string]any `json:"design"`
+	// widgets is the folder with those that it brings, one folder for each.
+	widgets string
 }
 
 // Listed is an entry of `list`.
@@ -39,7 +41,7 @@ func (a *App) savedDir() string { return filepath.Join(a.World.Config, "hale/des
 
 // personal are choices that belong to the person and not to a look.
 func personal(p string) bool {
-	return strings.HasPrefix(p, "keys.") || p == "fonts.scale" || p == "cursor.size" || p == "strip.apps"
+	return strings.HasPrefix(p, "keys.") || strings.HasPrefix(p, "widgets.") || p == "fonts.scale" || p == "cursor.size" || p == "strip.apps"
 }
 
 // Save keeps the present design under a name.
@@ -75,6 +77,7 @@ func (a *App) ready(name string) (Ready, bool) {
 	}
 	for _, d := range a.World.Shared {
 		if raw, err := os.ReadFile(filepath.Join(d, "hale/designs", name+".json")); err == nil && json.Unmarshal(raw, &r) == nil {
+			r.widgets = filepath.Join(d, "hale/designs", name+".widgets")
 			return r, true
 		}
 	}
@@ -84,7 +87,7 @@ func (a *App) ready(name string) (Ready, bool) {
 // Load puts a design in the place of the present one. What belongs to the person and not to a look stays when the design
 // says nothing about it: shortcuts, the size of text and pointer, the applications on the strip.
 func (a *App) Load(name string, dry bool) (Answer, error) {
-	raw, title, err := a.open(name)
+	raw, title, shipped, err := a.open(name)
 	if errors.Is(err, fs.ErrNotExist) {
 		return refuse(schema.Problem{Field: "name", Text: "there is no design with this name; `list` shows all of them"}), nil
 	}
@@ -104,30 +107,46 @@ func (a *App) Load(name string, dry bool) (Answer, error) {
 		return Answer{}, err
 	}
 	defer done()
+	files, notes := a.arrive(before, part, name, shipped)
 	stays := schema.Flat{}
 	for p, v := range before {
+		widget, _, ok := schema.Widget(p)
+		if ok && (before["widgets."+widget+".design"] != nil || part["widgets."+widget+".source"] != nil) {
+			continue // it came with another design, or this one has it too
+		}
 		if personal(p) {
 			stays[p] = v
 		}
 	}
-	return a.lay(before, part, want{design: stays.Lay(part), kind: "load", name: title, dry: dry})
+	notes = append(notes, tooMany(stays, part)...)
+	if !dry {
+		for _, f := range files {
+			if err := f.Keep(a.World.Widgets()); err != nil {
+				return Answer{}, err
+			}
+		}
+	}
+	ans, err := a.lay(before, part, want{design: stays.Lay(part), kind: "load", name: title, dry: dry})
+	ans.Notes = append(ans.Notes, notes...)
+	return ans, err
 }
 
-func (a *App) open(name string) (schema.Flat, Note, error) {
+// open reads a design. The third result is the folder of the widgets that a ready one brings.
+func (a *App) open(name string) (schema.Flat, Note, string, error) {
 	if !savedName.MatchString(name) {
-		return nil, Note{}, fs.ErrNotExist
+		return nil, Note{}, "", fs.ErrNotExist
 	}
 	if r, ok := a.ready(name); ok {
 		d, err := flat(r.Design)
-		return d, r.Title, err
+		return d, r.Title, r.widgets, err
 	}
 	f, err := os.Open(filepath.Join(a.savedDir(), name+".json"))
 	if err != nil {
-		return nil, Note{}, err
+		return nil, Note{}, "", err
 	}
 	defer f.Close()
 	d, err := schema.Read(f)
-	return d, Note{TR: name, EN: name}, err
+	return d, Note{TR: name, EN: name}, "", err
 }
 
 // List shows the designs that can be loaded, those of the person first.
@@ -158,7 +177,7 @@ func (a *App) List() (any, error) {
 	slices.Sort(own)
 	for _, p := range own {
 		name := strings.TrimSuffix(filepath.Base(p), ".json")
-		if d, title, err := a.open(name); err == nil {
+		if d, title, _, err := a.open(name); err == nil {
 			add(name, "own", title, nil, d)
 		}
 	}

@@ -49,6 +49,7 @@ for name in "${names[@]}"; do
     # What was open before has to follow at once, too.
     ((took < 2000)) && sleep "$(awk "BEGIN { print (2000 - $took) / 1000 }")"
     shot "$name-live"
+    kwin "for (const w of workspace.windowList()) { if (!w.normalWindow) continue; const a = workspace.clientArea(KWin.MaximizeArea, w), g = w.frameGeometry; if (g.y < a.y || g.y + g.height > a.y + a.height) console.error('COVERED $name ' + w.caption); }"
     check "hale-session hands $name on" grep -q "$(sed -n 's/^  "id": "\(.*\)",*$/\1/p' "/logs/load-$name.json")" <(gdbus call --session -d org.halelinux.Session1 -o /org/halelinux/Session1 -m org.freedesktop.DBus.Properties.Get org.halelinux.Session1 Look)
     kill $apps 2>/dev/null; apps=
     kwin 'workspace.windowList().filter(w => w.normalWindow).forEach(w => w.closeWindow())'; sleep 0.7
@@ -79,4 +80,5 @@ workspace.activeWindow = t;"
     echo "ok $name"
 done
 kill $apps 2>/dev/null
+check "the strip covers no window" bash -c '! grep COVERED /logs/kwin.log'
 true

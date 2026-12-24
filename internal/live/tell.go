@@ -2,9 +2,6 @@ package live
 
 import (
 	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -78,20 +75,5 @@ func (p *Plasma) closeGaps() error {
     while (t && t.parent) t = t.parent;
     if (t && t !== workspace.tilingForScreen(w.output).rootTile) t.padding = 0;
 }`
-	f, err := os.CreateTemp(os.Getenv("XDG_RUNTIME_DIR"), "hale-design-*.js")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(f.Name())
-	_, err = f.WriteString(script)
-	if err = errors.Join(err, f.Close()); err != nil {
-		return err
-	}
-	name := filepath.Base(f.Name())
-	var number int32
-	if err := p.call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting.loadScript", f.Name(), name).Store(&number); err != nil {
-		return err
-	}
-	err = p.call("org.kde.KWin", fmt.Sprintf("/Scripting/Script%d", number), "org.kde.kwin.Script.run").Err
-	return errors.Join(err, p.call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting.unloadScript", name).Err)
+	return p.windows(script)
 }

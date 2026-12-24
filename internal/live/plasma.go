@@ -169,6 +169,12 @@ func (p *Plasma) Write(values map[plan.Slot]string) error {
 	}
 	if len(panel) > 0 {
 		errs = append(errs, p.done(writeStrip, panel))
+		if panel["location"] != "" || panel["height"] != "" {
+			// The strip is right in any case, so this is no reason to try all of it again.
+			if err := p.room(); err != nil {
+				fmt.Fprintln(os.Stderr, "hale-design: windows under the strip:", err)
+			}
+		}
 	}
 	return errors.Join(errs...)
 }

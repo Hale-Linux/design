@@ -23,12 +23,11 @@ until_ 20 see is "$FLOW" button; sleep 3
 echo "note in the settings at first: $(grep '^next activity=' ~/.config/kglobalshortcutsrc)"
 activities >/logs/activities.txt
 if keys 'next activity' | grep -q $meta_a; then
-    # Whoever asks first gets the key; at some logins that is Plasma.
-    widget() { script "for (const p of panels()) for (const w of p.widgets()) if (w.type === 'org.halelinux.flow') w.globalShortcut = '$1';" >/dev/null; sleep 0.5; }
-    widget ""
-    accel setForeignShortcutKeys "['plasmashell', 'next activity', 'Plasma', 'Walk through activities']" "@a(ai) []" >/dev/null
-    accel setForeignShortcutKeys "['plasmashell', 'next activity', 'Plasma', 'Walk through activities']" "[([$meta_a, 0, 0, 0],)]" >/dev/null
-    widget Meta+A
+    # The action that was registered first gets the key. Here that was ours; it is forgotten and registered once more.
+    ours=$(grep -o '^activate widget [0-9]*=Meta+A' ~/.config/kglobalshortcutsrc | cut -d= -f1)
+    accel unregister plasmashell "$ours" >/dev/null
+    accel doRegister "['plasmashell', '$ours', 'Plasma', 'Hale']" >/dev/null
+    accel setShortcutKeys "['plasmashell', '$ours', 'Plasma', 'Hale']" "[([$meta_a, 0, 0, 0],)]" 6 >/dev/null
     sleep 1
     opens && echo "NOT OK the fault could not be made" || echo "note the fault is there: the stream does not open"
 fi

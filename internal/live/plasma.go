@@ -202,7 +202,14 @@ func (p *Plasma) Follow() error {
 	if !p.Here() {
 		return errors.Join(err, ErrAway)
 	}
-	return errors.Join(err, icons(p.Config, time.Now(), p.bus.Emit))
+	err = errors.Join(err, icons(p.Config, time.Now(), p.bus.Emit))
+	if info, e := os.Stat(filepath.Join(p.Config, "kwinrulesrc")); e == nil && time.Since(info.ModTime()) < patience {
+		// The line around windows has a new colour. KWin draws it before it reads the rule with that colour, so it has to
+		// be told twice, and what it hears within 200 ms counts as once. The calls of hale-mood can fall together with ours.
+		time.Sleep(350 * time.Millisecond)
+		err = errors.Join(err, p.call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure").Err)
+	}
+	return err
 }
 
 // icons tells everybody of the icons when the files are complete. The first message goes out twice: on hearing it, the

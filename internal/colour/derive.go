@@ -67,15 +67,7 @@ func Make(d schema.Flat, t *tokens.Tokens) (Moods, []schema.Problem) {
 	m.Night, m.NightFrame = night.make(na)
 	m.Day, m.DayFrame = day.make(day0)
 	if len(d.Below("colors")) > 0 {
-		m.NightSky = map[string]tokens.Color{
-			"haze": tokens.Mix(m.Night.Sky, m.Night.Raised, 0.45), "warmEdge": tokens.Mix(m.Night.Accent, m.Night.Text, 0.12),
-			"crest": tokens.Mix(m.Night.Ring, m.Night.Accent, 0.12), "coolGlow": tokens.Mix(m.Night.Text3, m.Night.Sky, 0.12),
-		}
-		white := tokens.Color{R: 255, G: 255, B: 255, A: 255}
-		m.DaySky = map[string]tokens.Color{
-			"top": tokens.Mix(m.Day.Sky, m.Day.Text, 0.05), "middle": m.Day.Sky, "bottom": tokens.Mix(m.Day.Base, white, 0.4),
-			"light": tokens.Mix(m.Day.Base, white, 0.8), "warm": tokens.Mix(m.Day.Base, m.Day.Accent, 0.28),
-		}
+		m.NightSky, m.DaySky = night.sky(&m.Night), day.sky(&m.Day)
 	}
 	return m, nil
 }

@@ -133,7 +133,11 @@ func checkList(p string, v any) (any, string) {
 		}
 		return out, ""
 	}
-	if len(l) != 8 {
+	if strings.HasSuffix(p, ".sky") {
+		if len(l) < 1 || len(l) > 3 {
+			return nil, "it has to be one to three colours, from top to bottom; null takes the field back"
+		}
+	} else if len(l) != 8 {
 		return nil, "it has to be eight colours: black, red, green, yellow, blue, magenta, cyan, white"
 	}
 	for _, one := range l {

@@ -2,6 +2,8 @@ package plan
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -78,7 +80,10 @@ func (m *maker) colours() error {
 			if f != nil {
 				line := s
 				line.Frame, line.FrameInactive = &f.Active, &f.Inactive
-				m.file(filepath.Join(m.Data, "color-schemes/hale-line", titles[mood][0]+".colors"), headless(line.File()), paint)
+				// KWin keeps what it has read of a scheme under its name, so other colours need another name.
+				raw := headless(line.File())
+				h := sha256.Sum256(raw)
+				m.file(filepath.Join(m.Data, "color-schemes/hale-line", titles[mood][0]+"-"+hex.EncodeToString(h[:4])+".colors"), raw, paint)
 			}
 			m.file(filepath.Join(m.Data, "color-schemes", s.ID+".colors"), s.File(), paint)
 		}

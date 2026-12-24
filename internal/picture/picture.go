@@ -90,6 +90,7 @@ type Palette struct {
 	Mood    string   `json:"mood"`
 	Colors  []Colour `json:"colors"`
 	Accents []Colour `json:"accents"` // strong colours, also when there is little of them
+	Edge    []string `json:"edge"`    // along the border of the picture from top to bottom, where the wallpaper shows
 }
 
 type spot struct {
@@ -123,6 +124,7 @@ func Read(r io.Reader) (Palette, error) {
 	if len(spots) == 0 {
 		return out, errors.New("the picture is empty")
 	}
+	out.Edge = edge(spots)
 	out.Mood = "night"
 	if light/float64(len(spots)) > 0.62 {
 		out.Mood = "day"
@@ -142,6 +144,28 @@ func Read(r io.Reader) (Palette, error) {
 		}
 	}
 	return out, nil
+}
+
+// edge gives three colours, for the upper, the middle and the lower part of the border. A window or a strip that
+// reaches the border there covers less than half of it as a rule, so the most frequent colour counts.
+func edge(spots []spot) []string {
+	out := []string{}
+	for i := range 3 {
+		var part []spot
+		for _, s := range spots {
+			side := s.x < 0.012 || s.x > 0.988
+			if float64(i)/3 <= s.y && s.y < float64(i+1)/3 && (side || i == 0 && s.y < 0.008 || i == 2 && s.y > 0.992) {
+				part = append(part, s)
+			}
+		}
+		if len(part) == 0 {
+			continue
+		}
+		groups := group(part)
+		most := slices.MaxFunc(groups, func(a, b []spot) int { return cmp.Compare(len(a), len(b)) })
+		out = append(out, describe(most, len(spots)).Color)
+	}
+	return out
 }
 
 func strength(g []spot) float64 {

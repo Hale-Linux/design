@@ -113,6 +113,8 @@ func Fields() map[string]Field {
 		for ink, about := range inks {
 			f["colors."+mood+"."+ink] = Field{Kind: colour, About: about}
 		}
+		f["colors."+mood+".sky"] = Field{Kind: list, About: "one to three colours of the sky behind everything, from top to bottom. The middle may shine, " +
+			"at the edges the words of the strip have to be readable. Without it the sky is made from ground and accent. It shows with wallpaper.kind sky"}
 	}
 	for name, def := range Keys {
 		f["keys."+name] = Field{Kind: key, Default: def, About: keyAbout[name]}

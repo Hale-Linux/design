@@ -66,7 +66,11 @@ func TestEverythingArrives(t *testing.T) {
 	if !strings.Contains(string(scheme), "BackgroundNormal=26,27,38") {
 		t.Error("the colours are not in the scheme")
 	}
-	line, _ := os.ReadFile(filepath.Join(r.World.Data, "color-schemes/hale-line/gece.colors"))
+	lines, _ := filepath.Glob(filepath.Join(r.World.Data, "color-schemes/hale-line/gece-*.colors"))
+	if len(lines) != 1 {
+		t.Fatal("schemes for the line:", lines)
+	}
+	line, _ := os.ReadFile(lines[0])
 	if !strings.Contains(string(line), "\nframe=122,162,247\n") || !strings.Contains(string(line), "[Colors:Window]") || strings.Contains(string(line), "[Colors:Header]") {
 		t.Errorf("KWin would not see the colour of the line: %s", line)
 	}

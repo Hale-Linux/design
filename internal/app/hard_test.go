@@ -148,7 +148,7 @@ func TestRefused(t *testing.T) {
 		`{"fonts": {"text": "Comic"}}`:                          {"fonts.text", "Inter"},
 		`{"fonts": {"text": "a\nb"}}`:                           {"fonts.text", "line breaks"},
 		`{"fonts": {"mono": "a,b=c"}}`:                          {"fonts.mono", "signs"},
-		`{"cursor": {"size": 8}}`:                               {"cursor.size", "16 to 96"},
+		`{"cursor": {"size": 8}}`:                               {"cursor.size", "16 to 256"},
 		`{"cursor": {"theme": "Nope"}}`:                         {"cursor.theme", "no pointer"},
 		`{"icons": "../../x"}`:                                  {"icons", "signs"},
 		`{"icons": ".."}`:                                       {"icons", "no icons"},

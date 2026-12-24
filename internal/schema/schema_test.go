@@ -67,3 +67,16 @@ func TestFields(t *testing.T) {
 		}
 	}
 }
+
+// Limits keep words readable and parts reachable. What is only unusual is the choice of the person.
+func TestUnusualIsNotForbidden(t *testing.T) {
+	part := Flat{"windows.gaps": 200.0, "windows.opacity": 0.2, "terminal.size": 72.0, "terminal.padding": 200.0, "cursor.size": 256.0}
+	if _, bad := Check(part); len(bad) > 0 {
+		t.Error(bad)
+	}
+	for p, v := range map[string]float64{"windows.opacity": 0.1, "cursor.size": 15, "terminal.size": 5, "fonts.scale": 0.7} {
+		if _, bad := Check(Flat{p: v}); len(bad) != 1 {
+			t.Errorf("%s %v is let through", p, v)
+		}
+	}
+}

@@ -10,7 +10,7 @@ const (
 	MinStrip, MaxStrip     = 40, 96
 	MinOpaque              = 0.35
 	MinScale, MaxScale     = 0.8, 2
-	MinPointer, MaxPointer = 16, 96
+	MinPointer, MaxPointer = 16, 256
 )
 
 type kind string
@@ -88,10 +88,10 @@ func Fields() map[string]Field {
 
 		"windows.radius":   between(whole, 0, 20, 5, "corners. Sheets of Hale take every value; the windows themselves stay a little round (about 5 pixels): KDE makes them square only with 0, windows.titlebar false and windows.border 0 together"),
 		"windows.border":   between(whole, 0, 12, 1, "line around windows in pixels. Possible are 0, 1, 4, 6, 8, 10 and 12, others are rounded"),
-		"windows.gaps":     between(whole, 0, 48, 0, "distance between windows that are put side by side, and to the edge of the screen"),
+		"windows.gaps":     between(whole, 0, 200, 0, "distance between windows that are put side by side, and to the edge of the screen"),
 		"windows.buttons":  one("right", "side of the buttons that close, maximise and minimise", "right", "left"),
 		"windows.titlebar": {Kind: yes, Default: true, About: "false hides the line with the title; windows are then closed with the key and moved with Meta and the mouse. Programs that draw their own title keep it"},
-		"windows.opacity":  between(number, 0.6, 1, 1, "of windows that are not in use; the window in use is always whole"),
+		"windows.opacity":  between(number, 0.2, 1, 1, "of windows that are not in use; the window in use is always whole"),
 		"windows.blur":     {Kind: yes, Default: false, About: "what lies behind something translucent is blurred: the strip and the sheets of Hale. Behind the window for commands it stays sharp, so give that at least 0.85 when windows lie on top of each other"},
 
 		"terminal.colors.background": {Kind: colour, About: "without it the ground"},
@@ -99,9 +99,9 @@ func Fields() map[string]Field {
 		"terminal.colors.normal":     {Kind: list, About: "eight colours: black, red, green, yellow, blue, magenta, cyan, white"},
 		"terminal.colors.bright":     {Kind: list, About: "the same eight, brighter"},
 		"terminal.font":              {Kind: text, About: "without it fonts.mono"},
-		"terminal.size":              between(number, 6, 32, 10.5, "of its letters, in points"),
+		"terminal.size":              between(number, 6, 72, 10.5, "of its letters, in points"),
 		"terminal.opacity":           between(number, 0.3, 1, 1, "of its ground"),
-		"terminal.padding":           between(whole, 0, 60, nil, "pixels between the letters and the edge"),
+		"terminal.padding":           between(whole, 0, 200, nil, "pixels between the letters and the edge"),
 		"terminal.prompt":            one("hale", "how it asks for the next command. hale: the ring, and above it where and what; short: all in one line; plain: folder and $", "hale", "short", "plain"),
 
 		"icons":        {Kind: text, Default: "Hale", About: "an icon theme that is installed; a dark and a light version are used by themselves. Hale: the applications with their own icons; Hale-line: drawn with thin lines"},

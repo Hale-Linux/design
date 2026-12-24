@@ -13,7 +13,7 @@ import (
 )
 
 // Kept is how many changes can be taken back.
-const Kept = 30
+const Kept = 100
 
 // entry is one change, with what was there before.
 type entry struct {

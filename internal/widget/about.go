@@ -31,6 +31,8 @@ func (s Size) possible() bool {
 type About struct {
 	Title colour.Note // empty when it has none
 	Size  *Size       // what it wants to be at first
+	// Allows is what it may only do when the person says so.
+	Allows []string
 }
 
 // Words reads widget.json.
@@ -52,14 +54,17 @@ func Words(raw []byte) (About, error) {
 		return a, errors.New(`widget.json has to be an object: {"title": {"tr": "…", "en": "…"}, "data": ["time"]}`)
 	}
 	if err := strict(raw, &in); err != nil {
-		return a, fmt.Errorf("widget.json has title, data, every, seconds, clicks, size and nothing else: %w", err)
+		return a, fmt.Errorf("widget.json has title, data, every, seconds, clicks, size, allows and nothing else: %w", err)
 	}
-	if len(in.Allows) > 0 { // until haled asks the person and keeps the answer
-		return a, errors.New("a widget cannot have wishes (allows) yet: there is no way to ask the person for them. " +
-			"Leave allows out; without it a widget can show " + strings.Join(Data, ", ") + " and the colours of the design")
+	var err error
+	if a.Allows, err = wishes(in.Allows); err != nil {
+		return a, err
 	}
 	for _, d := range in.Data {
 		if !slices.Contains(Data, d) {
+			if slices.Contains(Private, d) {
+				return a, fmt.Errorf("data in widget.json: %s is private, it belongs into allows", d)
+			}
 			return a, fmt.Errorf("data in widget.json: there is no %s; possible are %s", short(d), strings.Join(Data, ", "))
 		}
 	}

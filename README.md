@@ -91,7 +91,11 @@ they stand and what they look like.
   no links. A file is a text, `{"base64": "…"}`, or `{"keep": true}` for the one that is there. All files are sent each time.
   They are kept under the hash of their content, for as long as a design or a change that can be taken back names it
 - **widget.json**: `title` (one text or `tr` and `en`, at most 40 letters), `data` (time, battery, cpu, memory, disk, net, volume), `every` (seconds between
-  two looks at it), `seconds` (a clock that shows them), `clicks` (it has something to press), `size` (`width`, `height`, `least`). Nothing else
+  two looks at it), `seconds` (a clock that shows them), `clicks` (it has something to press), `size` (`width`, `height`, `least`) and `allows`. Nothing else
+- **Wishes**: `allows` names what only the person can give: calendar, media, tasks and weather, or one address on the internet
+  (`host:api.example.org`), never both. `hale-design` checks them with the rules of haled and passes them on; haled asks the person and
+  keeps the answer, and `hale-widgets` holds it. When a widget goes, `hale-design` tells haled, which ends its permission. Neither
+  an undo nor a ready design brings one back; a note says so
 - **Place and form** are `widgets.NAME` in a design: `anchor`, `x`, `y`, `width`, `height`, `layer` (desktop or above), `hidden`, and
   `radius` or `corners`, `ground` or `gradient`, `opacity`, `border`, `shadow`, `blur`. A colour is `#RRGGBB` or one that follows the design (`accent`, `sheet`, …).
   `apply` changes them too, and `null` takes the widget away. A new one without a place gets free room at the right edge
@@ -116,12 +120,6 @@ moment, and these fields may still follow them. `look.json` stays version 1: wha
 - **Panel and stream**: `place`, `width` and `height`; **field**: `place` and `width`. In percent of the screen
 
 `length` is a part of the screen of the moment; after a change of the resolution it counts again with the next change of the design.
-
-## Planned
-
-**Wishes of widgets**: `allows` names one host (`host:api.example.org`), or private data: media, calendar, tasks, weather.
-Both together are refused. The person grants them through haled, which keeps the grant as root for a name and a set of wishes. Removing
-the widget ends it; neither an undo nor a design brings one back. Until `hale-design` can ask for it, `allows` is refused.
 
 ## Files
 
@@ -224,6 +222,7 @@ not exist while the person has no design, and is replaced in one step when somet
 | `widgets` | missing when there are none; sorted by name. `x` and `y` count from the anchor into the screen, from the middle to the right and down |
 | `panel`, `field`, `stream` | only when chosen: `place`, `width` and `height` in percent of the screen, `least` (width and height in pixels, with the size of text in it), `form` |
 | `form.density` | for `night` and `day`: how much of the ground the words need right behind them to be readable over anything |
+| `widgets.allows` | what the widget wishes for, not what it was allowed: that is what haled says |
 | `form.corners` | top left, top right, bottom right, bottom left. The reader limits each to half of the shorter side |
 | `form.gradient` | `angle` (180 from top to bottom, 90 from left to right) and `colors` for `night` and `day`; `ground` is then its first colour |
 | `form.shadow` | `size`, `x`, `y`, `color` for night and day, `opacity` |

@@ -21,23 +21,31 @@ type Widget struct {
 	Height float64     `json:"height"`
 	Layer  string      `json:"layer"`
 	Hidden bool        `json:"hidden"`
+	Allows []string    `json:"allows,omitempty"` // what it wishes for, not what it was given
 	Form   colour.Form `json:"form"`
 }
 
 // Widgets is where the files of the widgets lie, each version under the hash of its content.
 func (w World) Widgets() string { return filepath.Join(w.Data, "hale/design/widgets") }
 
+// About is what a version of a widget says about itself.
+func (w World) About(hash string) (widget.About, bool) {
+	raw, err := os.ReadFile(filepath.Join(w.Widgets(), hash, "widget.json"))
+	if err != nil || hash == "" {
+		return widget.About{}, false
+	}
+	a, _ := widget.Words(raw) // what cannot be read stays empty
+	return a, true
+}
+
 // Title is what a widget is called: its own words, or its name.
 func (w World) Title(name, hash string) (colour.Note, bool) {
 	title := colour.Note{TR: name, EN: name}
-	raw, err := os.ReadFile(filepath.Join(w.Widgets(), hash, "widget.json"))
-	if err != nil || hash == "" {
-		return title, false
-	}
-	if a, err := widget.Words(raw); err == nil && a.Title.TR != "" {
+	a, there := w.About(hash)
+	if a.Title.TR != "" {
 		title = a.Title
 	}
-	return title, true
+	return title, there
 }
 
 func (m *maker) widgets() []Widget {
@@ -52,6 +60,8 @@ func (m *maker) widgets() []Widget {
 		v := Widget{ID: name, Hash: hash, Path: filepath.Join(m.Widgets(), hash), Title: title,
 			Anchor: m.d.Text(at+".anchor", "top-right"), X: m.d.Number(at+".x", 24), Y: m.d.Number(at+".y", 24),
 			Layer: m.d.Text(at+".layer", "desktop"), Hidden: m.d.Yes(at+".hidden", false)}
+		about, _ := m.About(hash)
+		v.Allows = about.Allows
 		v.Width, v.Height = m.d.Size(name)
 		behind := colour.Anything
 		if v.Layer == "desktop" {

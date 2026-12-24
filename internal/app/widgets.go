@@ -285,8 +285,9 @@ func (a *App) ShowWidget(name string) (any, error) {
 		}
 	}
 	title, _ := a.World.Title(name, hash)
+	about, _ := a.World.About(hash)
 	state, trouble := a.running()[name].state(hash)
-	return map[string]any{"ok": true, "name": name, "title": title, "files": own, "place": where.Tree(), "wishes": []string{},
+	return map[string]any{"ok": true, "name": name, "title": title, "files": own, "place": where.Tree(), "wishes": append([]string{}, about.Allows...),
 		"state": state, "error": trouble}, nil
 }
 

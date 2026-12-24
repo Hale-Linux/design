@@ -27,6 +27,8 @@ type App struct {
 	Desktop live.Desktop
 	Fonts   func() []string // families that are installed
 	Now     func() time.Time
+	// KeepGrants ends what the person allowed to all widgets but these.
+	KeepGrants func(names []string) error
 	// Step is called after every write, so that a test can stop there.
 	Step func(string)
 }
@@ -128,6 +130,7 @@ func (a *App) real(before schema.Flat, w want) (Answer, error) {
 		ans.Widgets = widgetNames(w.design)
 	}
 	if w.kind == "refresh" && digest == l.Digest && l.Todo == nil {
+		a.grants(before, w)
 		return ans, nil
 	}
 	if notes := a.about(t.Notes, w); len(notes) > 0 {
@@ -195,6 +198,7 @@ func (a *App) real(before schema.Flat, w want) (Answer, error) {
 	}
 	a.clean()
 	ans.Notes = append(ans.Notes, a.tell(&l, w.design, w)...)
+	ans.Notes = append(ans.Notes, a.grants(before, w)...)
 	return ans, nil
 }
 

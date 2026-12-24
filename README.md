@@ -47,6 +47,11 @@ colour, and does not arrange windows by itself. KWin 6.8 does not blur what is b
 because that program asks for it in an older way. An editor that is already open keeps the colours of its text until it is
 opened again; its window follows at once.
 
+**Open fault.** After a change between line icons and icons in colour, the strip and the field sometimes keep the icons of
+the design before, until the next change: 7 of 40 quick changes from `lavanta` to `nane`. Title lines are right. The
+signals of KDE sent once more (`iconChanged`, `ConfigChanged`, the one for colours), another order of them, and painting the
+icons of the strip again did not help; the cause is not known.
+
 **Protected.** A design changes how things look and never takes them away: the ring and the field, the way to the
 assistant, the stream, network, sound and battery, the settings, and the way back to the default. The strip is at least
 40 pixels high, its ground at least 0.35, text between 0.8 and 2, the pointer at least 16 pixels, and `keys.field` and

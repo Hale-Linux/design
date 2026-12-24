@@ -15,7 +15,7 @@ refused, 64 for a command that does not exist.
 |---|---|
 | `schema` | every field with its limits and default, an example, what is protected and what is not possible |
 | `show` | the design, and the finished values that came out of it |
-| `apply [--dry-run]` | reads at most 16 KB of JSON and lays it over the design. `null` takes a field back |
+| `apply [--dry-run]` | reads at most 64 KB of JSON and lays it over the design; `haled` passes on at most 16 KB from the assistant. `null` takes a field back |
 | `reset [--dry-run] [FIELD…]` | back to the default: everything, or only `strip`, `colors.night`, … |
 | `undo [ID]` | back to the state **before** that change; without ID, before the last one. Later changes go back too. That is a change of its own, so it can be undone |
 | `history` | the last changes, newest first |

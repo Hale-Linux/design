@@ -16,7 +16,7 @@ import (
 )
 
 // saat is a small widget, as `widget put` gets it.
-const saat = `{"main.qml": "import QtQuick\nText { text: hale.data.time.text }", "widget.json": "{\"title\": {\"tr\": \"Saat\", \"en\": \"Clock\"}, \"data\": [\"time\"]}"}`
+const saat = `{"main.qml": "import QtQuick\nText { text: hale.data.time.text }", "widget.json": "{\"title\": {\"tr\": \"Saat\", \"en\": \"Clock\"}, \"data\": [\"time\"], \"seconds\": true}"}`
 
 const dot = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 
@@ -158,6 +158,7 @@ func TestWidgetsRefused(t *testing.T) {
 		"title":           {"a", `{"main.qml": "x", "widget.json": "{\"title\": \"` + long[:41] + `\"}"}`, "", "1 to 40"},
 		"no object":       {"a", `{"main.qml": "x", "widget.json": "null"}`, "", "has to be an object"},
 		"place":           {"a", saat, `{"anchor": "middle"}`, "it can be: top-left"},
+		"spelling":        {"a", saat, `{"anchor": "topRight"}`, `it is written "top-right"`},
 		"source":          {"a", saat, `{"source": "` + strings.Repeat("0", 64) + `"}`, "cannot be set by itself"},
 		"unknown":         {"a", saat, `{"colour": 1}`, "no such field"},
 		"large above":     {"a", saat, `{"width": 1000, "layer": "above"}`, "at most 900 x 700"},

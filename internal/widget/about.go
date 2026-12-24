@@ -37,18 +37,19 @@ type About struct {
 func Words(raw []byte) (About, error) {
 	var a About
 	var in struct {
-		Title  json.RawMessage `json:"title"`
-		Data   []string        `json:"data"`
-		Every  *float64        `json:"every"`
-		Clicks bool            `json:"clicks"`
-		Size   *Size           `json:"size"`
-		Allows []string        `json:"allows"`
+		Title   json.RawMessage `json:"title"`
+		Data    []string        `json:"data"`
+		Every   *float64        `json:"every"`
+		Seconds bool            `json:"seconds"`
+		Clicks  bool            `json:"clicks"`
+		Size    *Size           `json:"size"`
+		Allows  []string        `json:"allows"`
 	}
 	if !bytes.HasPrefix(bytes.TrimSpace(raw), []byte("{")) {
 		return a, errors.New(`widget.json has to be an object: {"title": {"tr": "…", "en": "…"}, "data": ["time"]}`)
 	}
 	if err := strict(raw, &in); err != nil {
-		return a, fmt.Errorf("widget.json has title, data, every, clicks, size and nothing else: %w", err)
+		return a, fmt.Errorf("widget.json has title, data, every, seconds, clicks, size and nothing else: %w", err)
 	}
 	if len(in.Allows) > 0 { // until haled asks the person and keeps the answer
 		return a, errors.New("a widget cannot have wishes (allows) yet: there is no way to ask the person for them. " +

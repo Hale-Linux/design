@@ -100,6 +100,12 @@ func (f Field) check(p string, v any) (any, string) {
 		if slices.Contains(f.Values, s) {
 			return s, ""
 		}
+		plain := func(s string) string {
+			return strings.NewReplacer("-", "", "_", "", " ", "").Replace(strings.ToLower(s))
+		}
+		if at := slices.IndexFunc(f.Values, func(v string) bool { return plain(v) == plain(s) }); at >= 0 {
+			return nil, fmt.Sprintf("%q is not possible, it is written %q", cut(s), f.Values[at])
+		}
 		return nil, fmt.Sprintf("%q is not possible, it can be: %s", cut(s), strings.Join(f.Values, ", "))
 	}
 	most := 200

@@ -91,7 +91,7 @@ they stand and what they look like.
   no links. A file is a text, `{"base64": "…"}`, or `{"keep": true}` for the one that is there. All files are sent each time.
   They are kept under the hash of their content, for as long as a design or a change that can be taken back names it
 - **widget.json**: `title` (one text or `tr` and `en`, at most 40 letters), `data` (time, battery, cpu, memory, disk, net, volume), `every` (seconds between
-  two looks at it), `clicks` (it has something to press), `size` (`width`, `height`, `least`). Nothing else
+  two looks at it), `seconds` (a clock that shows them), `clicks` (it has something to press), `size` (`width`, `height`, `least`). Nothing else
 - **Place and form** are `widgets.NAME` in a design: `anchor`, `x`, `y`, `width`, `height`, `layer` (desktop or above), `hidden`, and
   `radius` or `corners`, `ground` or `gradient`, `opacity`, `border`, `shadow`, `blur`. A colour is `#RRGGBB` or one that follows the design (`accent`, `sheet`, …).
   `apply` changes them too, and `null` takes the widget away. A new one without a place gets free room at the right edge

@@ -95,7 +95,7 @@ func (a *App) clean() {
 
 var groups = []struct{ prefix, tr, en string }{
 	{"look", "gece ve gündüz", "night and day"}, {"colors", "renkler", "colours"}, {"fonts", "yazılar", "text"},
-	{"wallpaper", "duvar kağıdı", "wallpaper"}, {"strip", "alttaki çizgi", "the strip"}, {"windows", "pencereler", "windows"},
+	{"wallpaper", "duvar kağıdı", "wallpaper"}, {"strip", "masaüstündeki çizgi", "the strip"}, {"windows", "pencereler", "windows"},
 	{"terminal", "komut penceresi", "the window for commands"}, {"icons", "simgeler", "icons"}, {"cursor", "imleç", "the pointer"},
 	{"motion", "hareketler", "motion"}, {"keys", "kısayollar", "shortcuts"}, {"name", "adı", "its name"},
 }

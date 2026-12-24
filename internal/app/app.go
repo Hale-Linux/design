@@ -1,7 +1,6 @@
 package app
 
 import (
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -12,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -134,7 +134,7 @@ func (a *App) real(before schema.Flat, w want) (Answer, error) {
 			work.Slots = map[string]string{}
 		}
 	}
-	id := a.id()
+	id := a.id(l.ID)
 	was0, _, err := plan.Make(a.World, before) // tells which field a value belonged to that goes away now
 	if err != nil {
 		return Answer{}, err
@@ -328,10 +328,26 @@ func (a *App) home(s plan.Slot, w want, l *ledger) *string {
 	return nil
 }
 
-func (a *App) id() string {
-	b := make([]byte, 2)
-	rand.Read(b) // never fails
-	return a.Now().UTC().Format("20060102-150405-") + hex.EncodeToString(b)
+// id names a change: the time and a number. It always sorts behind the one before it, also for two changes in the same
+// second and when the clock was set back, because the history is in this order.
+func (a *App) id(last string) string {
+	if all := a.entries(); len(all) > 0 {
+		last = max(last, all[0].ID)
+	}
+	stamp, n := a.Now().UTC().Format("20060102-150405"), 0
+	if at, number, ok := cutLast(last); ok && at >= stamp {
+		stamp, n = at, number+1
+	}
+	return fmt.Sprintf("%s-%04d", stamp, n)
+}
+
+func cutLast(id string) (stamp string, number int, ok bool) {
+	at := strings.LastIndex(id, "-")
+	if at < 0 {
+		return "", 0, false
+	}
+	number, err := strconv.Atoi(id[at+1:])
+	return id[:at], number, err == nil && len(id)-at == 5 && number < 9999
 }
 
 func hash(b []byte) string {

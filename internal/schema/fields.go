@@ -86,7 +86,7 @@ func Fields() map[string]Field {
 		"strip.apps":     {Kind: list, About: "desktop files of the applications on the strip, in order, at most 12"},
 		"strip.marks":    one("color", "color: applications with their own icons; line: as thin marks in one colour. The icons called Hale-line go with it", "color", "line"),
 
-		"windows.radius":   between(whole, 0, 20, 5, "corners. Sheets of Hale take every value; the windows themselves are either square (0) or a little round (1 and more, about 5 pixels)"),
+		"windows.radius":   between(whole, 0, 20, 5, "corners. Sheets of Hale take every value; the windows themselves stay a little round (about 5 pixels): KDE makes them square only with 0, windows.titlebar false and windows.border 0 together"),
 		"windows.border":   between(whole, 0, 12, 1, "line around windows in pixels. Possible are 0, 1, 4, 6, 8, 10 and 12, others are rounded"),
 		"windows.gaps":     between(whole, 0, 48, 0, "distance between windows that are put side by side, and to the edge of the screen"),
 		"windows.buttons":  one("right", "side of the buttons that close, maximise and minimise", "right", "left"),

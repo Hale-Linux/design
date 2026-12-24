@@ -120,7 +120,7 @@ func TestUndo(t *testing.T) {
 	if len(a.Notes) == 0 || !strings.Contains(a.Notes[len(a.Notes)-1].EN, "after it") {
 		t.Errorf("%v", a.Notes)
 	}
-	for _, id := range []string{"nothing", first.ID, "../../../x"} {
+	for _, id := range []string{"nothing", "../../../x"} {
 		if a, err := r.Undo(id); err != nil || a.OK || len(a.Errors) != 1 {
 			t.Errorf("%s: %+v %v", id, a, err)
 		}

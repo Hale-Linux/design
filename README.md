@@ -15,7 +15,7 @@ not exist while the person has no design, and is replaced in one step when somet
 ```json
 {
   "version": 1,
-  "id": "20261224-141503-7f3a",
+  "id": "20261224-141503-0000",
   "name": "Mavi gece",
   "look": "auto",
   "moods": {
@@ -57,6 +57,7 @@ not exist while the person has no design, and is replaced in one step when somet
 | `strip.date` | the day stands beside the time |
 | `strip.apps` | desktop files, in order; missing when the person did not choose any: then the desktop's own apply |
 | `strip.marks` | how the apps are drawn: `color`, with their own icons, or `line`: in one colour |
+| `wallpaper` | which kind it is, whether the halo shows, and the plain `color` when there is one. The wallpaper itself has its settings from Plasma |
 | `keys` | for showing them. The strings are those of Qt (`Meta+Shift+B`). The field and the panel always have one |
 
 **Who sets what.** `hale-design` moves the panel itself through Plasma's scripting (edge, height, length,

@@ -62,6 +62,7 @@ func (m *maker) tokensOf() error {
 func (m *maker) colours() error {
 	ink0, frame := m.has("colors"), m.has("windows.border")
 	paint := slices.Concat(ink0, frame)
+	var lines bytes.Buffer // for hale-mood, which hands them to the window manager
 	if len(ink0) > 0 || m.d.Number("windows.border", 1) >= 4 {
 		for _, s := range scheme.Both(m.tokens) {
 			mood, f := "day", m.moods.DayFrame
@@ -77,6 +78,7 @@ func (m *maker) colours() error {
 			}
 			if f != nil {
 				s.Frame, s.FrameInactive = &f.Active, &f.Inactive
+				fmt.Fprintf(&lines, "%s %s %s\n", titles[mood][0], f.Active.CSV(), f.Inactive.CSV())
 			}
 			m.file(filepath.Join(m.Data, "color-schemes", s.ID+".colors"), s.File(), paint)
 		}
@@ -91,6 +93,9 @@ func (m *maker) colours() error {
 			raw = bytes.Replace(raw, []byte(`"revision": 1`), []byte(`"revision": 1000`), 1)
 			m.file(filepath.Join(m.Data, "org.kde.syntax-highlighting/themes/hale-"+i.Mood+".theme"), raw, ink0)
 		}
+	}
+	if lines.Len() > 0 {
+		m.file(filepath.Join(m.State, "look/frame"), lines.Bytes(), paint)
 	}
 	if len(ink0)+len(m.has("windows.radius")) > 0 {
 		m.file(filepath.Join(m.State, "look/gtk.css"), gtk.CSS(m.tokens), m.has("colors", "windows.radius"))

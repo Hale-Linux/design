@@ -289,7 +289,7 @@ func (a *App) Undo(id string) (Answer, error) {
 	}
 	changed := schema.Changed(before, after)
 	if len(changed) == 0 {
-		return refuse(schema.Problem{Field: "id", Text: "the look is already as it was before this change"}), nil
+		return Answer{OK: true, Text: &Note{TR: "Görünüm zaten o zamanki gibi.", EN: "The look is already as it was then."}}, nil
 	}
 	back := map[string]*string{}
 	for _, e := range all[:at+1] { // the oldest has the last word

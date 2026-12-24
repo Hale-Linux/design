@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Hale-Linux/design/internal/plan"
 	"github.com/Hale-Linux/design/internal/schema"
@@ -247,4 +248,39 @@ func TestTheExampleWorks(t *testing.T) {
 		t.Fatal(err, len(s.Fields))
 	}
 	newRig(t).apply(string(s.Example))
+}
+
+// Two ways can lead back to the same place. The second one finds nothing to do, and that is no mistake.
+func TestUndoOfWhatIsAlreadySo(t *testing.T) {
+	r := newRig(t)
+	first := r.apply(`{"motion": "off"}`)
+	r.good(r.Reset(nil, false))
+	before := r.state()
+	if a := r.good(r.Undo(first.ID)); a.ID != "" || a.Text == nil || len(a.Changed) > 0 {
+		t.Errorf("%+v", a)
+	}
+	r.equal("after an undo that had nothing to do", r.state(), before)
+}
+
+// Changes in the same second, or after the clock was set back, still have an order: undo takes the last one.
+func TestOrderWithoutAClock(t *testing.T) {
+	for _, tick := range []time.Duration{0, -time.Hour} {
+		r := newRig(t)
+		r.tick = tick
+		for _, scale := range []string{"1.1", "1.2", "1.3"} {
+			r.apply(`{"fonts": {"scale": ` + scale + `}}`)
+		}
+		all := r.entries()
+		if len(all) != 3 || !(all[0].ID > all[1].ID && all[1].ID > all[2].ID) {
+			t.Fatalf("%v: %v", tick, all)
+		}
+		r.good(r.Undo(""))
+		if d, _, _ := r.design(); d.Number("fonts.scale", 0) != 1.2 {
+			t.Errorf("%v: %v", tick, d)
+		}
+		r.good(r.Undo(all[1].ID))
+		if d, _, _ := r.design(); d.Number("fonts.scale", 0) != 1.1 {
+			t.Errorf("%v: %v", tick, d)
+		}
+	}
 }

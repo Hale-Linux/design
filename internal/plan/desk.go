@@ -200,6 +200,9 @@ func (m *maker) look() error {
 		Paper: map[string]any{"kind": d.Text("wallpaper.kind", "sky"), "halo": d.Yes("wallpaper.halo", true)},
 		Keys:  maps.Clone(schema.Keys),
 	}
+	if c := d.Text("wallpaper.color", ""); c != "" {
+		l.Paper["color"] = c
+	}
 	if apps := d.List("strip.apps"); len(m.has("strip.apps")) > 0 {
 		if apps == nil {
 			apps = []string{}

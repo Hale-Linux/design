@@ -99,6 +99,7 @@ type rig struct {
 	t    *testing.T
 	desk *desktop
 	root string
+	tick time.Duration // how much later it is every time somebody looks at the clock
 }
 
 func write(t *testing.T, path, text string) {
@@ -144,10 +145,10 @@ func newRig(t *testing.T) *rig {
 		}
 		return ""
 	})
-	r := &rig{t: t, desk: newDesktop(t, w), root: root}
+	r := &rig{t: t, desk: newDesktop(t, w), root: root, tick: time.Second}
 	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
 	r.App = &App{World: w, Desktop: r.desk, Fonts: func() []string { return []string{"Fira Sans", "Inter", "JetBrains Mono", "Schibsted Grotesk"} },
-		Now: func() time.Time { now = now.Add(time.Second); return now }}
+		Now: func() time.Time { now = now.Add(r.tick); return now }}
 	return r
 }
 

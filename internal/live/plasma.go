@@ -184,7 +184,12 @@ func (p *Plasma) Look(id string) error {
 	if !p.Here() {
 		return ErrAway
 	}
-	return p.run("plasma-apply-lookandfeel", "--keep-auto", "--apply", id)
+	if err := p.run("plasma-apply-lookandfeel", "--keep-auto", "--apply", id); err != nil {
+		return err
+	}
+	// It speaks of new icons only when their name in kdeglobals changed, and before the file is complete: title lines
+	// then keep the old ones now and then.
+	return p.bus.Emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", int32(0))
 }
 
 func (p *Plasma) Follow() error { return p.run("/usr/libexec/hale/hale-mood") }

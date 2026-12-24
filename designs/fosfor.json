@@ -13,10 +13,10 @@
     "look": "night",
     "colors": {
       "night": {
-        "ground": "#07100A",
+        "ground": "#050B07",
         "text": "#A8F0B8",
-        "accent": "#4BE37A",
-        "ring": "#4BE37A",
+        "accent": "#39FF7A",
+        "ring": "#39FF7A",
         "orange": "#D7E36B"
       },
       "day": {
@@ -32,20 +32,37 @@
     },
     "wallpaper": {
       "kind": "color",
-      "color": "#050B07"
+      "color": "#020503"
     },
     "strip": {
+      "position": "top",
       "height": 40,
-      "clock": "24h"
+      "clock": "24h",
+      "marks": "line"
     },
+    "icons": "Hale-line",
     "windows": {
       "radius": 0,
       "border": 4,
-      "gaps": 4
+      "gaps": 8,
+      "titlebar": false
     },
     "motion": "off",
     "terminal": {
-      "prompt": "plain"
+      "prompt": "plain",
+      "padding": 16,
+      "colors": {
+        "normal": [
+          "#0F2016",
+          "#FF8F70",
+          "#39FF7A",
+          "#D7E36B",
+          "#5FD7A7",
+          "#9BE38C",
+          "#7DF0D0",
+          "#A8F0B8"
+        ]
+      }
     }
   }
 }

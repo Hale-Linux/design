@@ -13,10 +13,10 @@
     "look": "day",
     "colors": {
       "day": {
-        "ground": "#F6F6F4",
+        "ground": "#F4F3EF",
         "sheet": "#FFFFFF",
         "text": "#1C1C1C",
-        "accent": "#4A4A4A",
+        "accent": "#3A3A3A",
         "ring": "#1C1C1C"
       },
       "night": {
@@ -28,20 +28,25 @@
     },
     "wallpaper": {
       "kind": "color",
-      "color": "#ECECE8"
+      "color": "#E4E2DB"
     },
     "strip": {
       "height": 44,
       "marks": "line"
     },
     "windows": {
-      "radius": 0
+      "radius": 0,
+      "gaps": 28,
+      "buttons": "left"
     },
     "motion": "fast",
     "icons": "Hale-line",
     "terminal": {
       "prompt": "plain",
-      "padding": 20
+      "padding": 28,
+      "colors": {
+        "background": "#FFFFFF"
+      }
     }
   }
 }

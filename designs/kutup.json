@@ -4,14 +4,21 @@
     "en": "Arctic"
   },
   "about": {
-    "tr": "Kar, buz ve soğuk mavi, üstte sakin bir çizgi",
-    "en": "Snow, ice and cold blue, with a calm strip at the top"
+    "tr": "Buz halesi, kar ve soğuk mavi, üstte sakin bir çizgi",
+    "en": "A halo of ice, snow and cold blue, with a calm strip at the top"
   },
   "design": {
     "version": 1,
     "name": "Kutup",
-    "look": "night",
+    "look": "day",
     "colors": {
+      "day": {
+        "ground": "#E5EBF2",
+        "sheet": "#F8FAFD",
+        "text": "#26303F",
+        "accent": "#2F6394",
+        "ring": "#2F6394"
+      },
       "night": {
         "ground": "#2A303C",
         "text": "#E5E9F0",
@@ -20,12 +27,6 @@
         "red": "#F0A3AA",
         "green": "#A3BE8C",
         "orange": "#EBCB8B"
-      },
-      "day": {
-        "ground": "#EDF0F5",
-        "text": "#2B3240",
-        "accent": "#3B6C94",
-        "ring": "#3B6C94"
       }
     },
     "wallpaper": {
@@ -34,11 +35,31 @@
     },
     "strip": {
       "position": "top",
-      "height": 48
+      "height": 48,
+      "opacity": 0.85,
+      "marks": "line"
     },
+    "icons": "Hale-line",
     "windows": {
       "radius": 6,
-      "gaps": 8
+      "gaps": 10
+    },
+    "terminal": {
+      "padding": 18,
+      "colors": {
+        "background": "#2A303C",
+        "foreground": "#E5E9F0",
+        "normal": [
+          "#4A5468",
+          "#F0A3AA",
+          "#A3BE8C",
+          "#EBCB8B",
+          "#8FB4DC",
+          "#D0A5C8",
+          "#88C0D0",
+          "#E5E9F0"
+        ]
+      }
     }
   }
 }

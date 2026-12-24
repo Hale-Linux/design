@@ -4,8 +4,8 @@
     "en": "Sunset"
   },
   "about": {
-    "tr": "Koyu mor bir akşam, mercan rengi ışıklar",
-    "en": "A deep purple evening with coral lights"
+    "tr": "Mor bir akşamda mercan rengi ışık, yüzen bir çizgi",
+    "en": "Coral light in a purple evening, and a floating strip"
   },
   "design": {
     "version": 1,
@@ -13,34 +13,45 @@
     "look": "night",
     "colors": {
       "night": {
-        "ground": "#1C1230",
-        "sheet": "#251840",
-        "text": "#F3E6FF",
+        "ground": "#2A1238",
+        "sheet": "#331747",
+        "text": "#FFE8EE",
         "accent": "#FF7E93",
-        "ring": "#FFB37A",
+        "ring": "#FFD08A",
+        "red": "#FF9A9A",
         "green": "#7FE0B8",
-        "orange": "#FFB37A"
+        "orange": "#FFB37A",
+        "sky": [
+          "#2B1150",
+          "#F0647A",
+          "#4A1540"
+        ]
       },
       "day": {
         "ground": "#FFF1EC",
         "text": "#40203A",
         "accent": "#B23A5E",
-        "ring": "#B23A5E"
+        "ring": "#B23A5E",
+        "sky": [
+          "#FCDDE0",
+          "#FFB59A",
+          "#FFF0E6"
+        ]
       }
     },
     "strip": {
       "floating": true,
-      "height": 56,
-      "opacity": 0.85
+      "height": 58,
+      "opacity": 0.75,
+      "marks": "color"
     },
     "windows": {
-      "radius": 10,
-      "border": 4,
-      "gaps": 10
+      "radius": 12,
+      "blur": true
     },
     "terminal": {
       "opacity": 0.9,
-      "padding": 16,
+      "padding": 18,
       "prompt": "short"
     }
   }

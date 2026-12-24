@@ -65,15 +65,13 @@ if (g > 0) {
     e.frameGeometry = { x: a.x + g, y: a.y + 2 * g + h, width: w, height: h };
     f.frameGeometry = { x: a.x + 2 * g + w, y: a.y + g, width: w, height: a.height - 2 * g };
 } else {
-    f.frameGeometry = { x: a.x + 860, y: a.y + 110, width: 900, height: 600 };
-    e.frameGeometry = { x: a.x + 150, y: a.y + 400, width: 780, height: 460 };
-    t.frameGeometry = { x: a.x + 250, y: a.y + 70, width: 760, height: 460 };
+    t.frameGeometry = { x: a.x + 110, y: a.y + 90, width: 800, height: 450 };
+    f.frameGeometry = { x: a.x + 960, y: a.y + 150, width: 860, height: 600 };
+    e.frameGeometry = { x: a.x + 190, y: a.y + 500, width: 700, height: 400 };
 }
 workspace.activeWindow = t;"
     sleep 1.5
     shot "$name"
-    # everything out of the way: the ground with the field open
-    kwin 'workspace.windowList().filter(w => w.normalWindow && !String(w.resourceClass).toLowerCase().includes("alacritty")).forEach(w => w.minimized = true)'
     hands press Meta wait 1400
     shot "$name-field"
     hands press Meta wait 500

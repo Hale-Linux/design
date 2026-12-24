@@ -185,6 +185,14 @@ type Look struct {
 
 func (m *maker) look() error {
 	d, t := m.d, m.tokens
+	// Without a word about it the strip has no ground over the sky of Hale. Over anything else the words need one.
+	ground, thin := len(m.has("strip.opacity")) > 0, 1.0
+	if kind := d.Text("wallpaper.kind", "sky"); kind != "sky" {
+		ground = true
+		if kind == "picture" {
+			thin = 0.6
+		}
+	}
 	l := &Look{Version: 1, Name: d.Text("name", ""), Look: d.Text("look", ""),
 		Moods:  map[string]map[string]string{"night": colour.Names(m.moods.Night), "day": colour.Names(m.moods.Day)},
 		Sky:    m.raw["sky"],
@@ -194,7 +202,7 @@ func (m *maker) look() error {
 		Motion: map[string]float64{"quick": t.Motion.Quick, "normal": t.Motion.Normal, "slow": t.Motion.Slow},
 		Strip: map[string]any{
 			"position": d.Text("strip.position", "bottom"), "width": d.Text("strip.width", "full"), "floating": d.Yes("strip.floating", false),
-			"height": d.Number("strip.height", 56), "opacity": d.Number("strip.opacity", 1), "ground": len(m.has("strip.opacity")) > 0,
+			"height": d.Number("strip.height", 56), "opacity": d.Number("strip.opacity", thin), "ground": ground,
 			"clock": d.Text("strip.clock", ""), "date": d.Yes("strip.date", false), "marks": d.Text("strip.marks", "color"),
 		},
 		Paper: map[string]any{"kind": d.Text("wallpaper.kind", "sky"), "halo": d.Yes("wallpaper.halo", true)},

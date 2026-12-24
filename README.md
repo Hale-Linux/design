@@ -20,7 +20,7 @@ refused, 64 for a command that does not exist.
 | `undo [ID]` | back to the state **before** that change; without ID, before the last one. Later changes go back too. That is a change of its own, so it can be undone |
 | `history` | the last changes, newest first |
 | `list`, `load [--dry-run] NAME`, `save NAME` | the ready designs and those of the person |
-| `palette PICTURE` | the main colours of a PNG, JPEG or WebP picture |
+| `palette PICTURE` | the main colours of a PNG, JPEG or WebP picture in the home folder, and in `edge` those of its wallpaper from top to bottom, for `colors.*.sky` |
 | `refresh` | brings everything up to the defaults of the present Hale; the user unit runs it at login |
 
 An answer to a change has `ok`, `id` (for `undo`), `changed`, `text`, and `notes`: what was corrected, and what shows
@@ -32,7 +32,8 @@ instead. Going back to a state that is already there is no refusal: the answer i
 `hale-design schema` is the full list. A design holds only what the person chose:
 
 - **colours** for night and for day. The ground, the text and an accent are enough, the others are derived. Words that
-  could not be read are corrected, and a note says so
+  could not be read are corrected, and a note says so. `sky` is what moves behind everything, one to three colours
+  from top to bottom
 - **strip**: edge, width, height, ground, clock, the applications on it
 - **windows**: border, room between them, buttons, title line, translucency
 - **wallpaper**, **fonts**, **terminal**, **icons**, **pointer**, **motion**, **keys**, and night or day
@@ -42,7 +43,9 @@ applications on the strip. Icons that are not installed are left out.
 
 **Limits of the window manager.** KWin rounds the corners of a window with a title line by about 5 pixels, whatever is
 asked for; they are square only without title line and border. It has borders of 0, 1, 4, 6, 8, 10 and 12 pixels in one
-colour, and does not arrange windows by itself.
+colour, and does not arrange windows by itself. KWin 6.8 does not blur what is behind the window for commands,
+because that program asks for it in an older way. An editor that is already open keeps the colours of its text until it is
+opened again; its window follows at once.
 
 **Protected.** A design changes how things look and never takes them away: the ring and the field, the way to the
 assistant, the stream, network, sound and battery, the settings, and the way back to the default. The strip is at least
@@ -71,7 +74,7 @@ completes it or takes it back; there is nothing in between.
 | `~/.config/hale/designs/` | designs that the person saved |
 | `/usr/share/hale/designs/` | the ready ones: Lavanta, Plak, Kağıt, Cam, Fosfor, Kutup, Gün batımı, Nane |
 | `~/.local/state/hale/look/` | for `hale-mood` of `theme`: terminal and programs of GNOME, for night and day |
-| `~/.local/share/color-schemes/hale-line/` | the colour of the line around windows. `hale-mood` keeps a rule called `hale-line` in KWin that uses it |
+| `~/.local/share/color-schemes/hale-line/` | the colour of the line around windows, one file for night and one for day, named after their content because KWin keeps what it has read under a name. `hale-mood` keeps a rule called `hale-line` in KWin that uses it |
 | `/usr/share/kwin/scripts/hale-gaps` | the room between windows |
 
 ## Build and test
@@ -84,6 +87,10 @@ with a folder in which `brand`, `theme`, `terminal` and `design` are installed; 
 `usr/libexec/test/hale-design` there too:
 
     cd ../desktop && bash tests/session/run.sh -b FOLDER ../design/tests/session/design.sh
+    cd ../desktop && bash tests/session/run.sh -f none -b FOLDER ../design/tests/session/pictures.sh
+
+The second one takes pictures of every ready design with the real `hale-session`, which has to be in
+`FOLDER/usr/libexec/test/` beside `hale-design`.
 
 ## look.json, for the desktop
 
@@ -124,6 +131,7 @@ not exist while the person has no design, and is replaced in one step when somet
 |---|---|
 | `id` | changes with every change of the design |
 | `moods`, `sky`, `fonts`, `radius`, `motion` | the same names, units and spelling (`#RRGGBB` or `#RRGGBBAA`) as in `tokens.json`. What is not here (`type`, `space`, `line`, `ring`, the mood `approval`) never changes |
+| `sky.night`, `sky.day` | a design with colours of its own also has `top`, `middle` and `bottom` for the night; all three or none. Only the one at the edge of the strip gives way to its words, and not even that when the strip has a ground. `moods.*.sky` is what the words stand on, that edge or the ground; there text, text2 and text3 have a contrast of 4.5 |
 | `scale` | what the sizes of text are multiplied with, 0.8 to 2 |
 | `motion` | all three are 0 when nothing shall move |
 | `strip.position` | `bottom` or `top`. With `top` the line is above the words |
@@ -131,7 +139,7 @@ not exist while the person has no design, and is replaced in one step when somet
 | `strip.floating` | keeps a distance from the edge of the screen |
 | `strip.height` | 40 to 96, pixels |
 | `strip.opacity` | 0.35 to 1, of the ground behind the words. The words themselves are always whole |
-| `strip.ground` | `true` when the ground behind the words is always drawn, `false` for the way of Hale: only over a window or a foreign picture |
+| `strip.ground` | `true` when the ground behind the words is always drawn: with `strip.opacity`, and with a picture or a plain colour as wallpaper. `false` for the way of Hale: only over a window or a foreign picture |
 | `strip.clock` | `24h`, `12h`, or `""`: as the language of the person has it |
 | `strip.date` | the day stands beside the time |
 | `strip.apps` | desktop files, in order; missing when the person did not choose any: then the desktop's own apply |

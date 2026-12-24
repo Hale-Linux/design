@@ -81,6 +81,38 @@ func TestEverythingArrives(t *testing.T) {
 	}
 }
 
+// The words of the strip have a ground wherever something else than the sky of the design is behind them.
+func TestGroundOfTheStrip(t *testing.T) {
+	for design, want := range map[string]struct {
+		ground  bool
+		opacity float64
+	}{
+		`{"colors": {"day": {"accent": "#AA3355"}}}`:                {false, 1},
+		`{"wallpaper": {"kind": "picture", "name": "HaleSea"}}`:     {true, 0.6},
+		`{"wallpaper": {"kind": "color", "color": "#E4E2DB"}}`:      {true, 1},
+		`{"wallpaper": {"kind": "sky"}, "strip": {"opacity": 0.5}}`: {true, 0.5},
+	} {
+		r := newRig(t)
+		r.apply(design)
+		var look plan.Look
+		raw, _ := os.ReadFile(r.lookFile())
+		if err := json.Unmarshal(raw, &look); err != nil || look.Strip["ground"] != want.ground || look.Strip["opacity"] != want.opacity {
+			t.Errorf("%s: %v %v", design, err, look.Strip)
+		}
+	}
+}
+
+// A plain colour goes on under the strip without an edge as long as its words can be read there.
+func TestPlainColourUnderTheStrip(t *testing.T) {
+	r := newRig(t)
+	r.apply(`{"look": "day", "colors": {"day": {"text": "#1C1C1C"}}, "wallpaper": {"kind": "color", "color": "#E4E2DB"}}`)
+	var look plan.Look
+	raw, _ := os.ReadFile(r.lookFile())
+	if err := json.Unmarshal(raw, &look); err != nil || look.Moods["day"]["sky"] != "#E4E2DB" || look.Moods["night"]["sky"] == "#E4E2DB" {
+		t.Errorf("%v %v %v", err, look.Moods["day"]["sky"], look.Moods["night"]["sky"])
+	}
+}
+
 // (d) What was there before is there again, file by file.
 func TestResetGivesTheDeliveredState(t *testing.T) {
 	r := newRig(t)

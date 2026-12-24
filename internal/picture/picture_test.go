@@ -52,6 +52,9 @@ func TestPaletteOfAScreen(t *testing.T) {
 	if p.Mood != "night" || p.Colors[0].Color != "#1A1B26" || p.Colors[0].Share < 0.9 || p.Colors[1].Place != "top" {
 		t.Errorf("%+v", p)
 	}
+	if len(p.Edge) != 3 || p.Edge[1] != "#1A1B26" || p.Edge[2] != "#1A1B26" {
+		t.Errorf("edge %v", p.Edge)
+	}
 	if len(p.Accents) == 0 || p.Accents[0].Color != "#7AA2F7" || p.Accents[0].Place != "centre" {
 		t.Errorf("accents %+v", p.Accents)
 	}

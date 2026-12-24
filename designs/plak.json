@@ -4,8 +4,8 @@
     "en": "Record"
   },
   "about": {
-    "tr": "Eski plak kapakları gibi sıcak: kahve, krem ve turuncu, tarihli saat",
-    "en": "Warm like old record sleeves: coffee, cream and orange, and a clock with the date"
+    "tr": "Eski plak kapakları gibi: kahve, krem ve kor turuncusu, tarihli saat",
+    "en": "Like old record sleeves: coffee, cream and glowing orange, and a clock with the date"
   },
   "design": {
     "version": 1,
@@ -13,32 +13,45 @@
     "look": "night",
     "colors": {
       "night": {
-        "ground": "#282420",
-        "text": "#EADBBF",
-        "accent": "#E08E45",
-        "ring": "#E9B44C",
-        "red": "#EC7F70",
-        "green": "#A9B665",
-        "orange": "#E9B44C"
+        "ground": "#2B211B",
+        "sheet": "#33271F",
+        "text": "#F2DFBF",
+        "accent": "#F08A3C",
+        "ring": "#FFC15E",
+        "red": "#F08672",
+        "green": "#B8BB56",
+        "orange": "#F5B945",
+        "sky": [
+          "#3A1D12",
+          "#C65A22",
+          "#2A1710"
+        ]
       },
       "day": {
         "ground": "#F7ECD3",
         "text": "#3C312A",
         "accent": "#A8501B",
-        "ring": "#A8501B"
+        "ring": "#A8501B",
+        "sky": [
+          "#F7ECD3",
+          "#EDB26B",
+          "#FAEFD8"
+        ]
       }
     },
     "strip": {
       "height": 52,
       "clock": "24h",
-      "date": true
+      "date": true,
+      "marks": "line"
     },
+    "icons": "Hale-line",
     "windows": {
       "radius": 0,
-      "border": 4
+      "border": 6
     },
     "terminal": {
-      "padding": 14,
+      "padding": 16,
       "prompt": "plain"
     }
   }

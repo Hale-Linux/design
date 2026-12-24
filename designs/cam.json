@@ -4,45 +4,56 @@
     "en": "Glass"
   },
   "about": {
-    "tr": "Buzlu cam arkasında deniz: saydam çizgi, yuvarlak köşeler",
-    "en": "The sea behind frosted glass: a translucent strip and round corners"
+    "tr": "Derin deniz üstünde buzlu cam: saydam pencereler, ortada kısa bir çizgi",
+    "en": "Frosted glass over a deep sea: translucent windows and a short strip in the middle"
   },
   "design": {
     "version": 1,
     "name": "Cam",
-    "look": "day",
+    "look": "night",
     "colors": {
-      "day": {
-        "ground": "#EAF2F8",
-        "text": "#1D2B36",
-        "accent": "#1F6FA8",
-        "ring": "#1F6FA8"
-      },
       "night": {
-        "ground": "#14202A",
-        "text": "#E2EEF6",
-        "accent": "#6FC1F0"
+        "ground": "#0C2730",
+        "text": "#DDF4F5",
+        "accent": "#5CE0D8",
+        "ring": "#A5FFF2",
+        "red": "#FF9C97",
+        "green": "#8CE8B0",
+        "orange": "#FFD28A",
+        "sky": [
+          "#062A38",
+          "#1A9AA6",
+          "#07323F"
+        ]
+      },
+      "day": {
+        "ground": "#E6F4F5",
+        "text": "#123238",
+        "accent": "#0B7480",
+        "ring": "#0B7480",
+        "sky": [
+          "#E3F3F4",
+          "#7CCBD4",
+          "#E8F6F7"
+        ]
       }
-    },
-    "wallpaper": {
-      "kind": "picture",
-      "name": "HaleSea"
     },
     "strip": {
       "width": "compact",
       "floating": true,
-      "height": 60,
-      "opacity": 0.6,
+      "height": 62,
+      "opacity": 0.55,
       "marks": "color"
     },
     "windows": {
-      "radius": 16,
+      "radius": 18,
       "blur": true,
-      "opacity": 0.95
+      "opacity": 0.92
     },
     "terminal": {
-      "opacity": 0.8,
-      "padding": 18
+      "opacity": 0.86,
+      "padding": 22,
+      "prompt": "short"
     }
   }
 }

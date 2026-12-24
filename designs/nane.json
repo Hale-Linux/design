@@ -4,8 +4,8 @@
     "en": "Mint"
   },
   "about": {
-    "tr": "Tanıdık ve ferah: renkli simgeler, tarihli saat, nane yeşili",
-    "en": "Familiar and fresh: icons in colour, a clock with the date, mint green"
+    "tr": "Tanıdık ve ferah: renkli simgeler, tarihli saat, nane yeşili bir sabah",
+    "en": "Familiar and fresh: icons in colour, a clock with the date, a morning in mint green"
   },
   "design": {
     "version": 1,
@@ -13,27 +13,40 @@
     "look": "day",
     "colors": {
       "day": {
-        "ground": "#EFF6F1",
+        "ground": "#E9F6EE",
         "sheet": "#FFFFFF",
-        "text": "#22302A",
-        "accent": "#2F7D5B",
-        "ring": "#2F7D5B"
+        "text": "#1D3228",
+        "accent": "#1F7A54",
+        "ring": "#1F7A54",
+        "sky": [
+          "#E7F6ED",
+          "#7FD0A6",
+          "#E9F8EF"
+        ]
       },
       "night": {
-        "ground": "#1E2623",
+        "ground": "#1B2722",
         "text": "#E3EDE7",
         "accent": "#86CFAC",
-        "ring": "#86CFAC"
+        "ring": "#86CFAC",
+        "sky": [
+          "#14241D",
+          "#2F7D5B",
+          "#182C23"
+        ]
       }
     },
     "strip": {
-      "height": 52,
+      "height": 56,
       "date": true,
       "marks": "color",
       "opacity": 1.0
     },
     "windows": {
-      "radius": 8
+      "radius": 10
+    },
+    "terminal": {
+      "padding": 18
     }
   }
 }

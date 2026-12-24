@@ -9,9 +9,10 @@ import (
 // Where the strip ends in the sky, as a part of the height of the screen: 96 pixels of a small one.
 const reach = 0.125
 
-// sky makes the colours of the moving sky, with the names of tokens.json and of the wallpaper in `desktop`. Words
-// stand on it at the top and at the bottom without anything between, so there it gives way until they can be read;
-// the middle may be as bright as somebody wants it.
+// sky makes the colours of the moving sky, with the names of tokens.json and of the wallpaper in `desktop`. The words
+// of the strip stand on it without anything between, so at that edge it gives way until they can be read. Everywhere
+// else it may be as bright as somebody wants it, and also there when the strip has a ground of its own. out.Sky is what
+// the words stand on: that edge, or the ground.
 func (m mood) sky(out *tokens.Mood) map[string]tokens.Color {
 	white := tokens.Color{R: 255, G: 255, B: 255, A: 255}
 	var stops []tokens.Color
@@ -21,6 +22,10 @@ func (m mood) sky(out *tokens.Mood) map[string]tokens.Color {
 		}
 	}
 	asked := len(stops) > 0
+	// A plain colour is all there is to see behind the strip. In the mood that it does not fit, the strip has a ground.
+	if c, err := tokens.Parse(m.d.Text("wallpaper.color", "")); err == nil && m.d.Text("wallpaper.kind", "") == "color" {
+		stops, asked = []tokens.Color{c}, false
+	}
 	switch len(stops) {
 	case 0:
 		if m.dark {
@@ -35,40 +40,49 @@ func (m mood) sky(out *tokens.Mood) map[string]tokens.Color {
 	}
 	inks := []tokens.Color{out.Text, out.Text2, out.Text3}
 	middle := stops[1]
-	for _, end := range []int{0, 2} {
-		wish := stops[end]
-		readable := func(end, middle tokens.Color) bool {
-			// The sky does not have one colour under the strip: the middle already mixes in there.
-			for _, paper := range []tokens.Color{end, tokens.Mix(end, middle, reach)} {
-				for _, ink := range inks {
-					if tokens.Contrast(ink, paper) < Least {
-						return false
-					}
+	_, grounded := m.d["strip.opacity"]
+	end := 2
+	if m.d.Text("strip.position", "bottom") == "top" {
+		end = 0
+	}
+	own := stops
+	if grounded {
+		// The ground has one colour and lies over the sky, which stays as it was asked for.
+		stops = []tokens.Color{stops[end], stops[end], stops[end]}
+		middle, asked = stops[1], false
+	}
+	wish := stops[end]
+	readable := func(end, middle tokens.Color) bool {
+		// The sky does not have one colour under the strip: the middle already mixes in there.
+		for _, paper := range []tokens.Color{end, tokens.Mix(end, middle, reach)} {
+			for _, ink := range inks {
+				if tokens.Contrast(ink, paper) < Least {
+					return false
 				}
 			}
-			return true
 		}
-		// Every ink can be read on the ground of the design, so this ends there at the latest.
-		for t := 1; t <= 25 && !readable(stops[end], middle); t++ {
-			stops[end] = tokens.Mix(wish, out.Base, float64(t)/25)
-		}
-		for t := 1; t <= 25 && !readable(stops[end], middle); t++ {
-			middle = tokens.Mix(stops[1], out.Base, float64(t)/25)
-		}
-		if asked && apart(wish, stops[end]) > 24 {
-			where := [3][2]string{{"üst", "top"}, {}, {"alt", "bottom"}}[end]
-			*m.notes = append(*m.notes, Note{
-				TR: fmt.Sprintf("%s gökyüzünün %s kenarında yazılar okunmuyordu, orada %s yerine %s oldu.", capital(m.tr), where[0], wish.Hex(), stops[end].Hex()),
-				EN: fmt.Sprintf("At the %s of the %s sky the words could not be read, so there %s became %s.", where[1], m.en, wish.Hex(), stops[end].Hex()),
-			})
-		}
+		return true
+	}
+	// Every ink can be read on the ground of the design, so this ends there at the latest.
+	for t := 1; t <= 25 && !readable(stops[end], middle); t++ {
+		stops[end] = tokens.Mix(wish, out.Base, float64(t)/25)
+	}
+	for t := 1; t <= 25 && !readable(stops[end], middle); t++ {
+		middle = tokens.Mix(stops[1], out.Base, float64(t)/25)
+	}
+	if asked && apart(wish, stops[end]) > 24 {
+		where := [3][2]string{{"üst", "top"}, {}, {"alt", "bottom"}}[end]
+		*m.notes = append(*m.notes, Note{
+			TR: fmt.Sprintf("%s gökyüzünün %s kenarında yazılar okunmuyordu, orada %s yerine %s oldu.", capital(m.tr), where[0], wish.Hex(), stops[end].Hex()),
+			EN: fmt.Sprintf("At the %s of the %s sky the words could not be read, so there %s became %s.", where[1], m.en, wish.Hex(), stops[end].Hex()),
+		})
 	}
 	stops[1] = middle
-	out.Sky = stops[2]
-	if m.d.Text("strip.position", "bottom") == "top" {
-		out.Sky = stops[0]
+	out.Sky = stops[end]
+	if grounded {
+		stops = own
 	}
-	papers := []tokens.Color{out.Base, out.Sheet, out.Panel, out.Raised, stops[0], stops[2]}
+	papers := []tokens.Color{out.Base, out.Sheet, out.Panel, out.Raised, out.Sky}
 	out.Ring = legible(out.Ring, papers, out.Text, Mark)
 	out.OnAction = legible(out.Sky, []tokens.Color{out.Action}, on(out.Action, out.Sky), Least)
 

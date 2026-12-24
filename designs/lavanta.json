@@ -4,8 +4,8 @@
     "en": "Lavender"
   },
   "about": {
-    "tr": "Yumuşak pastel renkler, üstte yüzen çizgi, aralıklı pencereler",
-    "en": "Soft pastels, a floating strip at the top, windows with room between them"
+    "tr": "Leylak rengi bir alacakaranlık, üstte yüzen kısa çizgi, aralıklı pencereler",
+    "en": "A lilac dusk, a short floating strip at the top, windows with room between them"
   },
   "design": {
     "version": 1,
@@ -13,33 +13,47 @@
     "look": "night",
     "colors": {
       "night": {
-        "ground": "#1F1D2E",
-        "text": "#E0DDF2",
-        "accent": "#C4A7E7",
-        "ring": "#EBBCBA",
-        "red": "#EB8FA5",
-        "green": "#9CCFB8",
-        "orange": "#F2C48D"
+        "ground": "#242138",
+        "text": "#E6E1F7",
+        "accent": "#CBA6F7",
+        "ring": "#F5C2E7",
+        "red": "#F2A0B5",
+        "green": "#A6E3B8",
+        "orange": "#F9D2A0",
+        "sky": [
+          "#2B2545",
+          "#9A7FC4",
+          "#3A2F5C"
+        ]
       },
       "day": {
         "ground": "#F6F2FA",
         "text": "#3A3350",
         "accent": "#7A4FB0",
-        "ring": "#7A4FB0"
+        "ring": "#7A4FB0",
+        "sky": [
+          "#F6F2FA",
+          "#CDB6EC",
+          "#F7F1FC"
+        ]
       }
     },
     "strip": {
       "position": "top",
+      "width": "compact",
       "floating": true,
-      "height": 44
+      "height": 46,
+      "opacity": 0.9,
+      "marks": "line"
     },
+    "icons": "Hale-line",
     "windows": {
-      "radius": 12,
+      "radius": 14,
       "border": 4,
-      "gaps": 12
+      "gaps": 16
     },
     "terminal": {
-      "padding": 18,
+      "padding": 20,
       "prompt": "short"
     }
   }

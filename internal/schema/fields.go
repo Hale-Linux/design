@@ -92,7 +92,7 @@ func Fields() map[string]Field {
 		"windows.buttons":  one("right", "side of the buttons that close, maximise and minimise", "right", "left"),
 		"windows.titlebar": {Kind: yes, Default: true, About: "false hides the line with the title; windows are then closed with the key and moved with Meta and the mouse. Programs that draw their own title keep it"},
 		"windows.opacity":  between(number, 0.6, 1, 1, "of windows that are not in use; the window in use is always whole"),
-		"windows.blur":     {Kind: yes, Default: false, About: "what lies behind something translucent is blurred"},
+		"windows.blur":     {Kind: yes, Default: false, About: "what lies behind something translucent is blurred: the strip and the sheets of Hale. Behind the window for commands it stays sharp, so give that at least 0.85 when windows lie on top of each other"},
 
 		"terminal.colors.background": {Kind: colour, About: "without it the ground"},
 		"terminal.colors.foreground": {Kind: colour, About: "without it the text"},
@@ -113,8 +113,8 @@ func Fields() map[string]Field {
 		for ink, about := range inks {
 			f["colors."+mood+"."+ink] = Field{Kind: colour, About: about}
 		}
-		f["colors."+mood+".sky"] = Field{Kind: list, About: "one to three colours of the sky behind everything, from top to bottom. The middle may shine, " +
-			"at the edges the words of the strip have to be readable. Without it the sky is made from ground and accent. It shows with wallpaper.kind sky"}
+		f["colors."+mood+".sky"] = Field{Kind: list, About: "one to three colours of the sky behind everything, from top to bottom. It may shine; at the edge of " +
+			"the strip its words have to be readable, unless strip.opacity gives them a ground. Without it the sky is made from ground and accent. It shows with wallpaper.kind sky"}
 	}
 	for name, def := range Keys {
 		f["keys."+name] = Field{Kind: key, Default: def, About: keyAbout[name]}
@@ -156,7 +156,7 @@ func Describe() ([]byte, error) {
 		"about": "A design holds only what differs from the default. Send the fields that shall change to `apply`; dots mean objects inside objects, " +
 			"null takes a field back. Colours are #RRGGBB. Colours that are not given are derived, so ground, text and accent are enough; " +
 			"words that could not be read are corrected and the answer says so. night colours are dark, day colours are light. " +
-			"To follow a picture: `palette FILE` for its colours, then choose look, colours, wallpaper, strip, windows, terminal.",
+			"To follow a picture: `palette FILE` for its colours, then choose look, colours, wallpaper, strip, windows, terminal. `edge` are the colours of its wallpaper from top to bottom: they belong into colors.night.sky or colors.day.sky, and a flat ground is wallpaper.kind color. Windows side by side: windows.gaps. A thin coloured frame: windows.border 4 and colors.*.accent.",
 		"example": json.RawMessage(`{"name": "Mavi gece", "look": "night", "colors": {"night": {"ground": "#1A1B26", "text": "#C0CAF5", "accent": "#7AA2F7"}},` +
 			` "strip": {"position": "top", "height": 44}, "windows": {"gaps": 12, "border": 4}, "keys": {"app:org.mozilla.firefox.desktop": "Meta+B"}}`),
 		"fields": all,

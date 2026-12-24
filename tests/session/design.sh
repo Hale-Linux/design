@@ -102,7 +102,10 @@ check "the strip is as before" test "$(state)" = "$(cat /tmp/state-before)"
 check "the key that closes windows too" test "$(key kwin "Window Close")" = "$(cat /tmp/close-before)"
 check "the colour of the line around windows is gone" test -z "$(kreadconfig6 --file kwinrulesrc --group General --key rules)"
 /usr/libexec/hale/hale-mood # as above
-files > /tmp/files-after; diff -r /tmp/gtk-before ~/.config/gtk-4.0 > /logs/gtk.diff; diff -r /tmp/gtk3-before ~/.config/gtk-3.0 >> /logs/gtk.diff
+# KDE writes the settings for GTK by itself, now and then more than a second later.
+same() { files > /tmp/files-after; diff -q <(grep -vE 'state/hale/(design|look)|config/hale/' /tmp/files-before) <(grep -vE 'state/hale/(design|look)|config/hale/' /tmp/files-after) >/dev/null; }
+for _ in 1 2 3 4 5 6 7 8; do same && break; sleep 1; done
+ diff -r /tmp/gtk-before ~/.config/gtk-4.0 > /logs/gtk.diff; diff -r /tmp/gtk3-before ~/.config/gtk-3.0 >> /logs/gtk.diff
 grep -vE 'state/hale/(design|look)|config/hale/' /tmp/files-after | diff <(grep -vE 'state/hale/(design|look)|config/hale/' /tmp/files-before) - > /logs/files.diff
 check "and every file" test ! -s /logs/files.diff
 cp ~/.config/kdeglobals ~/.config/kwinrc ~/.config/kglobalshortcutsrc /logs/ 2>/dev/null

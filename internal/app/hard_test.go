@@ -284,3 +284,18 @@ func TestOrderWithoutAClock(t *testing.T) {
 		}
 	}
 }
+
+// Asking for what is there already is no change: the next undo takes back the one before.
+func TestTheSameOnceMore(t *testing.T) {
+	r := newRig(t)
+	r.apply(`{"windows": {"gaps": 10}}`)
+	r.apply(`{"windows": {"gaps": 20}}`)
+	a := r.apply(`{"windows": {"gaps": 20}}`)
+	if a.ID != "" || a.Text == nil || a.Text.EN != "The look is already like this." {
+		t.Errorf("%+v", a)
+	}
+	r.good(r.Undo(""))
+	if got := r.value("kwinrc", "Script-hale-gaps", "Gap"); got != "10" {
+		t.Errorf("after undo %s", got)
+	}
+}

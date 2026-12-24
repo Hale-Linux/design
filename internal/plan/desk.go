@@ -19,7 +19,7 @@ import (
 
 // Kinds of values in the running desktop.
 const (
-	Panel     = "@panel"     // edge, height, length and floating of the strip
+	Panel     = "@panel"     // edge, thickness, length, place, distance and hiding of the strip
 	Wallpaper = "@wallpaper" // one value, a Paper as JSON
 	Key       = "@key"       // the key of an action
 )
@@ -27,6 +27,7 @@ const (
 // Defaults of the running desktop: what Hale delivers.
 var defaults = map[Slot]string{
 	{Panel, "", "location"}: "bottom", {Panel, "", "height"}: "56", {Panel, "", "length"}: "fill", {Panel, "", "floating"}: "false",
+	{Panel, "", "alignment"}: "center", {Panel, "", "hiding"}: "none",
 	{Wallpaper, "", ""}: Paper{Plugin: SkyPlugin}.String(),
 }
 
@@ -60,10 +61,23 @@ func (p Paper) String() string {
 func (m *maker) desk() error {
 	d := m.d
 	m.set(m.has("strip.position"), Panel, "", "location", d.Text("strip.position", "bottom"))
-	m.set(m.has("strip.height"), Panel, "", "height", tokens.Number(d.Number("strip.height", 56)))
-	m.set(m.has("strip.width"), Panel, "", "length", map[string]string{"full": "fill", "compact": "fit"}[d.Text("strip.width", "full")])
-	m.set(m.has("strip.floating"), Panel, "", "floating", yes(d.Yes("strip.floating", false)))
-	from := m.has("wallpaper")
+	thick := schema.Thickness(d)
+	from := m.has("strip.height")
+	if thick != d.Number("strip.height", 56) {
+		from = append(from, m.has("strip.position", "fonts.scale")...)
+	}
+	m.set(from, Panel, "", "height", tokens.Number(thick))
+	long := map[string]string{"full": "fill", "compact": "fit"}[d.Text("strip.width", "full")]
+	if part := d.Number("strip.length", 100); part < 100 {
+		long = tokens.Number(part) + "%"
+	}
+	m.set(m.has("strip.width", "strip.length"), Panel, "", "length", long)
+	m.set(m.has("strip.width", "strip.length", "strip.align"), Panel, "", "alignment",
+		map[string]string{"start": "left", "center": "center", "end": "right"}[d.Text("strip.align", "center")])
+	m.set(m.has("strip.floating", "strip.margin"), Panel, "", "floating", yes(schema.Floats(d)))
+	m.set(m.has("strip.hiding"), Panel, "", "hiding",
+		map[string]string{"none": "none", "auto": "autohide", "dodge": "dodgewindows"}[d.Text("strip.hiding", "none")])
+	from = m.has("wallpaper")
 	if len(from) == 0 {
 		return nil
 	}
@@ -182,12 +196,15 @@ type Look struct {
 	Paper   map[string]any               `json:"wallpaper"`
 	Keys    map[string]string            `json:"keys"`
 	Widgets []Widget                     `json:"widgets,omitempty"`
+	Panel   *Sheet                       `json:"panel,omitempty"`
+	Field   *Sheet                       `json:"field,omitempty"`
+	Stream  *Sheet                       `json:"stream,omitempty"`
 }
 
 func (m *maker) look() error {
 	d, t := m.d, m.tokens
 	// Without a word about it the strip has no ground over the sky of Hale. Over anything else the words need one.
-	ground, thin := len(m.has("strip.opacity")) > 0, 1.0
+	ground, thin := len(m.has("strip.opacity", "strip.ground", "strip.gradient.colors")) > 0, 1.0
 	if kind := d.Text("wallpaper.kind", "sky"); kind != "sky" {
 		ground = true
 		if kind == "picture" {
@@ -202,8 +219,8 @@ func (m *maker) look() error {
 		Radius: t.Radius,
 		Motion: map[string]float64{"quick": t.Motion.Quick, "normal": t.Motion.Normal, "slow": t.Motion.Slow},
 		Strip: map[string]any{
-			"position": d.Text("strip.position", "bottom"), "width": d.Text("strip.width", "full"), "floating": d.Yes("strip.floating", false),
-			"height": d.Number("strip.height", 56), "opacity": d.Number("strip.opacity", thin), "ground": ground,
+			"position": d.Text("strip.position", "bottom"), "width": d.Text("strip.width", "full"), "floating": schema.Floats(d),
+			"height": schema.Thickness(d), "opacity": d.Number("strip.opacity", thin), "ground": ground,
 			"clock": d.Text("strip.clock", ""), "date": d.Yes("strip.date", false), "marks": d.Text("strip.marks", "color"),
 		},
 		Paper: map[string]any{"kind": d.Text("wallpaper.kind", "sky"), "halo": d.Yes("wallpaper.halo", true)},
@@ -222,6 +239,7 @@ func (m *maker) look() error {
 		l.Keys[strings.TrimPrefix(p, "keys.")] = d.Text(p, "")
 	}
 	l.Widgets = m.widgets()
+	m.surfaces(l)
 	m.t.Look = l
 	return nil
 }

@@ -78,16 +78,41 @@ const all = panels();
 const strip = all.find(p => p.type === "org.halelinux.strip") || all.find(p => p.widgets().some(w => w.type.startsWith("org.halelinux."))) || all[0];
 `
 
-const readStrip = strip + `
-if (strip) print(JSON.stringify({location: String(strip.location), height: String(Math.round(strip.height)), length: strip.lengthMode === "fit" ? "fit" : "fill", floating: String(!!strip.floating)}));
+// edge is how long the edge of the screen is on which the strip stands.
+const edge = strip + `
+function edge() {
+    const g = screenGeometry(Math.max(0, strip.screen));
+    return strip.location === "left" || strip.location === "right" ? g.height : g.width;
+}
+`
+
+const readStrip = edge + `
+if (strip) {
+    const part = Math.round(100 * strip.maximumLength / Math.max(1, edge()));
+    print(JSON.stringify({location: String(strip.location), height: String(Math.round(strip.height)),
+        length: strip.lengthMode === "fit" ? "fit" : strip.lengthMode === "custom" && part < 100 ? part + "%" : "fill",
+        alignment: String(strip.alignment), hiding: String(strip.hiding), floating: String(!!strip.floating)}));
+}
 `
 
 // The edge comes first: it can change the other values.
-const writeStrip = strip + `
+const writeStrip = edge + `
 if (strip) {
     if ("location" in value) strip.location = value.location;
     if ("height" in value) strip.height = Number(value.height);
-    if ("length" in value) { strip.lengthMode = value.length; strip.alignment = "center"; }
+    if ("length" in value) {
+        const part = parseInt(value.length, 10);
+        strip.lengthMode = part > 0 ? "custom" : value.length;
+        if (part > 0) {
+            // The least must never be larger than the most, whatever they were before.
+            const long = Math.round(edge() * part / 100);
+            strip.minimumLength = Math.min(long, strip.maximumLength);
+            strip.maximumLength = long;
+            strip.minimumLength = long;
+        }
+    }
+    if ("alignment" in value) strip.alignment = value.alignment;
+    if ("hiding" in value) strip.hiding = value.hiding;
     if ("floating" in value) strip.floating = value.floating === "true";
     print("done");
 }

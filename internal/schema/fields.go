@@ -7,8 +7,7 @@ import (
 
 // Limits that keep the protected parts usable.
 const (
-	MinStrip, MaxStrip     = 40, 96
-	MinOpaque              = 0.35
+	MinStrip, MaxStrip     = 32, 160
 	MinScale, MaxScale     = 0.8, 2
 	MinPointer, MaxPointer = 16, 256
 )
@@ -16,15 +15,16 @@ const (
 type kind string
 
 const (
-	text   kind = "text"
-	number kind = "number"
-	whole  kind = "whole number"
-	yes    kind = "true or false"
-	colour kind = "colour"
-	list   kind = "list"
-	key    kind = "key"
-	paint  kind = "colour or its name"
-	source kind = "set by itself"
+	text    kind = "text"
+	number  kind = "number"
+	whole   kind = "whole number"
+	yes     kind = "true or false"
+	colour  kind = "colour"
+	list    kind = "list"
+	key     kind = "key"
+	paint   kind = "colour or its name"
+	source  kind = "set by itself"
+	islands kind = "list of lists"
 )
 
 // Field is one choice.
@@ -78,11 +78,10 @@ func Fields() map[string]Field {
 		"wallpaper.color": {Kind: colour, About: "one plain colour"},
 		"wallpaper.halo":  {Kind: yes, Default: true, About: "whether the ring in the sky shows what the assistant is doing"},
 
-		"strip.position": one("bottom", "edge of the screen", "bottom", "top"),
+		"strip.position": one("bottom", "edge of the screen", "bottom", "top", "left", "right"),
 		"strip.width":    one("full", "compact: only as wide as what stands on it, in the middle", "full", "compact"),
 		"strip.floating": {Kind: yes, Default: false, About: "keeps a distance from the edge"},
-		"strip.height":   between(whole, MinStrip, MaxStrip, 56, "pixels"),
-		"strip.opacity":  between(number, MinOpaque, 1, nil, "of the ground behind the words; the words stay whole. Without it Hale draws a ground only over a window or a foreign picture"),
+		"strip.height":   between(whole, MinStrip, MaxStrip, 56, "how thick it is, in pixels. With large text, and at the left or right, it needs more and gets it"),
 		"strip.clock":    one("", "without it as the language of the person has it", "24h", "12h"),
 		"strip.date":     {Kind: yes, Default: false, About: "the day beside the time"},
 		"strip.apps":     {Kind: list, About: "desktop files of the applications on the strip, in order, at most 12"},
@@ -121,6 +120,7 @@ func Fields() map[string]Field {
 	for name, def := range Keys {
 		f["keys."+name] = Field{Kind: key, Default: def, About: keyAbout[name]}
 	}
+	surfaceFields(f)
 	widgetFields(f)
 	return f
 }
@@ -168,7 +168,7 @@ func Describe(guide []byte) ([]byte, error) {
 		"about": "A design holds only what differs from the default. Send the fields that shall change to `apply`; dots mean objects inside objects, " +
 			"null takes a field back. Colours are #RRGGBB. Colours that are not given are derived, so ground, text and accent are enough; " +
 			"words that could not be read are corrected and the answer says so. night colours are dark, day colours are light. " +
-			"To follow a picture: `palette FILE` for its colours, then choose look, colours, wallpaper, strip, windows, terminal. `edge` are the colours of its wallpaper from top to bottom: they belong into colors.night.sky or colors.day.sky, and a flat ground is wallpaper.kind color. Something new on the desktop, like a clock, a meter or a note, is a widget: `widget put NAME` with its files, then widgets.NAME for its place and form. Windows side by side: windows.gaps. A thin coloured frame: windows.border 4 and colors.*.accent.",
+			"To follow a picture: `palette FILE` for its colours, then choose look, colours, wallpaper, strip, windows, terminal. `edge` are the colours of its wallpaper from top to bottom: they belong into colors.night.sky or colors.day.sky, and a flat ground is wallpaper.kind color. Something new on the desktop, like a clock, a meter or a note, is a widget: `widget put NAME` with its files, then widgets.NAME for its place and form. Windows side by side: windows.gaps. The shape of strip, panel, field, stream and of every widget: radius or corners, ground or gradient, border, shadow, opacity. A strip in several pieces: strip.islands. A thin coloured frame: windows.border 4 and colors.*.accent.",
 		"example": json.RawMessage(`{"name": "Mavi gece", "look": "night", "colors": {"night": {"ground": "#1A1B26", "text": "#C0CAF5", "accent": "#7AA2F7"}},` +
 			` "strip": {"position": "top", "height": 44}, "windows": {"gaps": 12, "border": 4}, "keys": {"app:org.mozilla.firefox.desktop": "Meta+B"}}`),
 		"fields": all,
@@ -178,7 +178,7 @@ func Describe(guide []byte) ([]byte, error) {
 		},
 		"not possible": []string{
 			"corners of windows rounder than about 5 pixels", "borders with a colour gradient", "windows that arrange themselves (gaps apply to windows put side by side by hand or with Meta and the arrows)",
-			"widgets that read files or the network, or that take the keyboard", "other shapes of the strip than full and compact", "the look of the login, the lock screen and of the question for a permission: they are the same for everybody",
+			"widgets that read files or the network, or that take the keyboard", "the look of the login, the lock screen and of the question for a permission: they are the same for everybody",
 		},
 	}
 	if json.Valid(guide) {

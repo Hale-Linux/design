@@ -24,7 +24,7 @@ type Size struct {
 }
 
 func (s Size) possible() bool {
-	return s.Width >= 24 && s.Width <= 8000 && s.Height >= 24 && s.Height <= 8000 && (s.Least == nil || s.Least.Least == nil && s.Least.possible())
+	return s.Width >= 40 && s.Width <= 8000 && s.Height >= 24 && s.Height <= 8000 && (s.Least == nil || s.Least.Least == nil && s.Least.possible())
 }
 
 // About is widget.json. The program that shows widgets reads the rest of it.
@@ -39,11 +39,14 @@ func Words(raw []byte) (About, error) {
 	var in struct {
 		Title   json.RawMessage `json:"title"`
 		Data    []string        `json:"data"`
-		Every   *float64        `json:"every"`
+		Every   *int            `json:"every"`
 		Seconds bool            `json:"seconds"`
 		Clicks  bool            `json:"clicks"`
 		Size    *Size           `json:"size"`
 		Allows  []string        `json:"allows"`
+	}
+	if len(raw) > 16<<10 {
+		return a, errors.New("widget.json is at most 16 KB")
 	}
 	if !bytes.HasPrefix(bytes.TrimSpace(raw), []byte("{")) {
 		return a, errors.New(`widget.json has to be an object: {"title": {"tr": "…", "en": "…"}, "data": ["time"]}`)
@@ -61,10 +64,10 @@ func Words(raw []byte) (About, error) {
 		}
 	}
 	if in.Every != nil && (*in.Every < 1 || *in.Every > 3600) {
-		return a, errors.New("every in widget.json is 1 to 3600 seconds")
+		return a, errors.New("every in widget.json is a whole number of 1 to 3600 seconds")
 	}
 	if in.Size != nil && !in.Size.possible() {
-		return a, errors.New(`size in widget.json has width and height, 24 to 8000 pixels, and maybe "least" with the same two`)
+		return a, errors.New(`size in widget.json has width and height, at least 40 x 24 and at most 8000 pixels, and maybe "least" with the same two`)
 	}
 	a.Size = in.Size
 	if in.Title == nil {

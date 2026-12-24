@@ -46,6 +46,16 @@ has widgets.saat.x 40; has windows.gaps 150; has strip.height 70
 run new undo >/dev/null
 has widgets.saat.x 40; has windows.gaps 150; has strip.height 60
 
+echo "a shape that the older one does not know"
+run new apply <<<'{"strip": {"position": "left", "height": 120, "islands": [["clock"], ["field"]]}, "panel": {"width": 30}}' >/dev/null
+run old refresh >/dev/null
+run old apply <<<'{"windows": {"gaps": 10}}' >/dev/null
+has strip.position left; has strip.height 120; has panel.width 30; has windows.gaps 10
+run new undo >/dev/null
+has windows.gaps 150; has strip.position left; has panel.width 30
+run new apply <<<'{"strip": {"position": null, "height": 60, "islands": null}, "panel": null}' >/dev/null
+has panel.width None; has strip.position None
+
 echo "a wish of the older one wins"
 run old apply <<<'{"windows": {"gaps": 8}}' >/dev/null
 has windows.gaps 8; has widgets.saat.x 40

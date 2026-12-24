@@ -206,7 +206,8 @@ func widgetNames(d schema.Flat) *[]string {
 // about drops sentences about corrections that were said before: only what was asked for now is news.
 func (a *App) about(notes []Note, w want) []Note {
 	if w.kind == "refresh" || !slices.ContainsFunc(w.asked, func(p string) bool {
-		return strings.HasPrefix(p, "colors.") || strings.HasPrefix(p, "terminal.colors.")
+		return strings.HasPrefix(p, "colors.") || strings.HasPrefix(p, "terminal.colors.") ||
+			slices.Contains([]string{"strip.islands", "strip.height", "strip.position", "fonts.scale"}, p)
 	}) {
 		return nil
 	}

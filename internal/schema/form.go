@@ -57,7 +57,7 @@ func widgetFields(f map[string]Field) {
 	f[at+".anchor"] = one("top-right", "the corner, edge or middle of the screen from which x and y are measured", Anchors...)
 	f[at+".x"] = between(whole, -8000, 8000, 24, "pixels from there into the screen; from the middle to the right")
 	f[at+".y"] = between(whole, -8000, 8000, 24, "pixels from there into the screen; from the middle down")
-	f[at+".width"] = between(whole, 24, 8000, defaultWidth, fmt.Sprintf("pixels. One widget may be larger than %d x %d, on the layer desktop", WideWidget, TallWidget))
+	f[at+".width"] = between(whole, 40, 8000, defaultWidth, fmt.Sprintf("pixels. One widget may be larger than %d x %d, on the layer desktop", WideWidget, TallWidget))
 	f[at+".height"] = between(whole, 24, 8000, defaultTall, "pixels")
 	f[at+".layer"] = one("desktop", "desktop: on the wallpaper, behind the windows; above: over the windows", "desktop", "above")
 	f[at+".hidden"] = Field{Kind: yes, Default: false, About: "keeps it without showing it"}
@@ -104,6 +104,18 @@ func (f Flat) Size(name string) (width, height float64) {
 	return f.Number("widgets."+name+".width", defaultWidth), f.Number("widgets."+name+".height", defaultTall)
 }
 
+// Usual tells that a value is the one that Hale has when nothing is chosen.
+func Usual(p string, v any) bool {
+	f, ok := find(p)
+	switch def := f.Default.(type) {
+	case int:
+		return ok && v == float64(def)
+	case nil:
+		return false
+	}
+	return ok && v == f.Default
+}
+
 // Fixed refuses the fields that hale-design sets itself.
 func Fixed(part Flat) []Problem {
 	var bad []Problem
@@ -119,11 +131,17 @@ func Fixed(part Flat) []Problem {
 // ground that of a gradient, and the other way round.
 func Instead(part Flat) {
 	for _, p := range slices.Sorted(maps.Keys(part)) {
-		if name, _, ok := Widget(p); !ok || name == "" || part[p] == nil {
+		top, _, _ := strings.Cut(p, ".")
+		if top != "widgets" && !slices.Contains(Surfaces, top) || part[p] == nil {
 			continue
 		}
-		for _, pair := range [][2]string{{".radius", ".corners"}, {".ground", ".gradient"}} {
-			if at, ok := strings.CutSuffix(p, pair[0]); ok && len(part.Below(at+pair[1])) == 0 {
+		for _, pair := range [][2]string{{".radius", ".corners"}, {".ground", ".gradient"}, {"strip.width", "strip.length"}, {"strip.length", "strip.width"},
+			{"strip.floating", "strip.margin"}, {"strip.margin", "strip.floating"}} {
+			at, ok := strings.CutSuffix(p, pair[0])
+			if at != "" && pair[0][0] != '.' { // a widget can be called strip
+				continue
+			}
+			if ok && len(part.Below(at+pair[1])) == 0 {
 				part[at+pair[1]] = nil
 			}
 		}

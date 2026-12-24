@@ -53,7 +53,7 @@ opened again; its window follows at once.
 
 **Protected.** A design changes how things look and never takes them away: the ring and the field, the way to the
 assistant, the stream, network, sound and battery, the settings, and the way back to the default. The strip is at least
-40 pixels high, its ground at least 0.35, text between 0.8 and 2, the pointer at least 16 pixels, and `keys.field` and
+32 pixels thick and as thick as its words need, text between 0.8 and 2, the pointer at least 16 pixels, and `keys.field` and
 `keys.panel` are never empty. This holds for `apply`, for `load`, and for a file that was edited by hand. No key resets
 the design.
 
@@ -100,36 +100,28 @@ they stand and what they look like.
   that came with a ready design go with it, until the person changes their files
 - A ready design `NAME.json` brings its widgets in `NAME.widgets/WIDGET/`, and their places in `design.widgets`
 
-## Planned for the version after 0.2
+## Shapes of the strip and the sheets
 
-**Nothing of this section is built**, but the form is, for widgets. It is the contract with the repository `desktop`, which draws it. `look.json` stays
-version 1: everything is added, and what is missing means the look of today. *Open* marks what is not agreed yet.
+**`hale-design` checks, keeps and hands over all of this; the desktop does not draw it yet**, apart from what Plasma does
+itself for the strip: edge, thickness, length, place on the edge, floating and hiding. The desktop gets new forms at the
+moment, and these fields may still follow them. `look.json` stays version 1: what is missing means the look of Hale.
 
-**One form for every surface**: `strip`, `panel`, `field`, `stream` and each widget have
+`strip`, `panel`, `field` and `stream` have the same form as a widget: `radius` or `corners`, `ground` or `gradient`,
+`opacity`, `border`, `shadow`, `blur`. KWin has no known way to blur behind a free shape.
 
-- `radius` 0 to 64, or `corners` with `topLeft`, `topRight`, `bottomRight`, `bottomLeft`
-- `ground`, or `gradient` with 2 to 4 `colors` and an `angle`; `opacity` 0 to 1
-- `border` with `width` 0 to 12 and `color`; `shadow` with `size` 0 to 64, `x`, `y`, `color`, `opacity`
-- `blur`, which may have no effect: KWin has no known way to blur behind a free shape. The answer says so
+- **Strip**: `position` on all four edges, `length` 20 to 100 % with `align`, `margin` 0 to 64, `hiding` (none, auto, dodge) and
+  `islands`, lists of the parts clock, panel, field, apps, tray and stream. A part that is missing goes into the last island, and a
+  note says so. `height` is its thickness, 32 to 160; it becomes thicker when its words need it, with a note. `length` and `width`
+  replace each other, and so do `margin` and `floating`
+- **Panel and stream**: `place`, `width` and `height`; **field**: `place` and `width`. In percent of the screen
 
-`look.json` has it finished: four corners, colours for night and day. The desktop limits a corner to half of the shorter side.
+`length` is a part of the screen of the moment; after a change of the resolution it counts again with the next change of the design.
 
-**Strip**: `position` on all four edges, `length` 20 to 100 % with `align`, `margin` 0 to 64, `hiding` none, auto or dodge, and
-`islands`, lists of the parts clock, panel, field, apps, tray and stream. A part that is missing goes into the last island,
-and a note says so (*open: clicks between the islands*). `height` is its thickness: at the top and bottom 32 to 160 and at least the text and 12, at the side
-from 48, with text of double size from 72. `width` and `floating` stay valid.
-
-**Panel, field, stream**: `place`, `width` and `height`. The smallest sizes, times the text scale, are 320 x 360, 360 wide
-and 300 x 320; the largest is the screen less 48.
+## Planned
 
 **Wishes of widgets**: `allows` names one host (`host:api.example.org`), or private data: media, calendar, tasks, weather.
 Both together are refused. The person grants them through haled, which keeps the grant as root for a name and a set of wishes. Removing
-the widget ends it; neither an undo nor a design brings one back. Until haled can do that, `allows` is refused.
-
-**Words stay readable.** `design` calculates for each mood how much ground the words need, and sends the finished `opacity`; where it
-is missing over a picture the desktop takes 0.87. Against
-the brightest and darkest picture that is 0.54 to 0.70 for the text and 0.68 to 0.87 for quiet words in the designs of today.
-With `ink: "outline"` the words have an outline instead (*open: how it looks*).
+the widget ends it; neither an undo nor a design brings one back. Until `hale-design` can ask for it, `allows` is refused.
 
 ## Files
 
@@ -216,11 +208,13 @@ not exist while the person has no design, and is replaced in one step when somet
 | `sky.night`, `sky.day` | a design with colours of its own also has `top`, `middle` and `bottom` for the night; all three or none. Only the one at the edge of the strip gives way to its words, and not even that when the strip has a ground. `moods.*.sky` is what the words stand on, that edge or the ground; there text, text2 and text3 have a contrast of 4.5 |
 | `scale` | what the sizes of text are multiplied with, 0.8 to 2 |
 | `motion` | all three are 0 when nothing shall move |
-| `strip.position` | `bottom` or `top`. With `top` the line is above the words |
+| `strip.position` | `bottom`, `top`, `left` or `right`. With `top` the line is above the words |
 | `strip.width` | `full`, or `compact`: only as wide as what stands on it, in the middle |
 | `strip.floating` | keeps a distance from the edge of the screen |
-| `strip.height` | 40 to 96, pixels |
-| `strip.opacity` | 0.35 to 1, of the ground behind the words. The words themselves are always whole |
+| `strip.height` | 32 to 160, pixels: how thick it is, already large enough for the words |
+| `strip.length`, `strip.align`, `strip.margin`, `strip.hiding`, `strip.islands` | only when chosen; every part is in one of the islands |
+| `strip.form` | like the form of a widget; only when something about it was chosen |
+| `strip.opacity` | 0 to 1, of the ground behind the words. The words themselves are always whole |
 | `strip.ground` | `true` when the ground behind the words is always drawn: with `strip.opacity`, and with a picture or a plain colour as wallpaper. `false` for the way of Hale: only over a window or a foreign picture |
 | `strip.clock` | `24h`, `12h`, or `""`: as the language of the person has it |
 | `strip.date` | the day stands beside the time |
@@ -228,6 +222,8 @@ not exist while the person has no design, and is replaced in one step when somet
 | `strip.marks` | how the apps are drawn: `color`, with their own icons, or `line`: in one colour |
 | `wallpaper` | which kind it is, whether the halo shows, and the plain `color` when there is one. The wallpaper itself has its settings from Plasma |
 | `widgets` | missing when there are none; sorted by name. `x` and `y` count from the anchor into the screen, from the middle to the right and down |
+| `panel`, `field`, `stream` | only when chosen: `place`, `width` and `height` in percent of the screen, `least` (width and height in pixels, with the size of text in it), `form` |
+| `form.density` | for `night` and `day`: how much of the ground the words need right behind them to be readable over anything |
 | `form.corners` | top left, top right, bottom right, bottom left. The reader limits each to half of the shorter side |
 | `form.gradient` | `angle` (180 from top to bottom, 90 from left to right) and `colors` for `night` and `day`; `ground` is then its first colour |
 | `form.shadow` | `size`, `x`, `y`, `color` for night and day, `opacity` |

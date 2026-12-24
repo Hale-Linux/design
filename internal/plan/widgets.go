@@ -6,7 +6,6 @@ import (
 
 	"github.com/Hale-Linux/design/internal/colour"
 	"github.com/Hale-Linux/design/internal/widget"
-	"github.com/Hale-Linux/theme/tools/tokens"
 )
 
 // Widget is an entry of look.json.
@@ -58,32 +57,8 @@ func (m *maker) widgets() []Widget {
 		if v.Layer == "desktop" {
 			behind = m.behind()
 		}
-		v.Form = colour.Surface(m.d, at, m.moods, m.tokens.Radius, behind)
+		v.Form = colour.Surface(m.d, at, m.moods, colour.Plain{Radius: m.tokens.Radius, Border: 1, Ground: "sheet"}, behind)
 		out = append(out, v)
 	}
 	return out
-}
-
-// behind is what the wallpaper can show: its colours when they are known, and anything with a picture.
-func (m *maker) behind() colour.Behind {
-	switch m.d.Text("wallpaper.kind", "sky") {
-	case "picture":
-		return colour.Anything
-	case "color":
-		c, err := tokens.Parse(m.d.Text("wallpaper.color", ""))
-		if err != nil {
-			return colour.Anything
-		}
-		return colour.Behind{Night: []tokens.Color{c}, Day: []tokens.Color{c}}
-	}
-	of := func(mood tokens.Mood, sky map[string]tokens.Color) []tokens.Color {
-		out := []tokens.Color{mood.Sky}
-		for _, name := range []string{"top", "middle", "bottom"} {
-			if c, ok := sky[name]; ok {
-				out = append(out, c)
-			}
-		}
-		return out
-	}
-	return colour.Behind{Night: of(m.moods.Night, m.moods.NightSky), Day: of(m.moods.Day, m.moods.DaySky)}
 }

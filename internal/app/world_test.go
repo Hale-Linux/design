@@ -36,7 +36,7 @@ func key(name string) plan.Slot { return plan.Slot{File: plan.Key, Key: name} }
 
 func newDesktop(t *testing.T, w plan.World) *desktop {
 	d := &desktop{t: t, world: w, values: map[string]string{}, names: map[string]string{"action:kwin/Edit Tiles": "Kutucuk düzenleyici"}}
-	for _, s := range []string{"location", "height", "length", "floating"} {
+	for _, s := range []string{"location", "height", "length", "floating", "alignment", "hiding"} {
 		slot := plan.Slot{File: plan.Panel, Key: s}
 		d.values[slot.String()], _ = plan.Default(slot)
 	}

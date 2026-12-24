@@ -9,14 +9,17 @@ import (
 )
 
 // The window manager keeps windows where they are when the strip comes to their side, and it would cover their title
-// lines. Those that hang over the edge of the screen were put there by the person and stay.
+// lines or their sides. Those that hang over the edge of the screen were put there by the person and stay.
 const makeRoom = `for (const w of workspace.windowList()) {
     if (!w.normalWindow || w.fullScreen || w.tile || !w.moveable || !w.output) continue;
     const s = w.output.geometry, a = workspace.clientArea(KWin.MaximizeArea, w), g = w.frameGeometry;
     const top = g.y >= s.y && g.y < a.y, bottom = g.y + g.height <= s.y + s.height && g.y + g.height > a.y + a.height;
-    if (!top && !bottom) continue;
-    const height = w.resizeable ? Math.min(g.height, a.height) : g.height;
-    w.frameGeometry = {x: g.x, y: Math.max(a.y, top ? a.y : a.y + a.height - height), width: g.width, height: height};
+    const left = g.x >= s.x && g.x < a.x, right = g.x + g.width <= s.x + s.width && g.x + g.width > a.x + a.width;
+    if (!top && !bottom && !left && !right) continue;
+    const height = w.resizeable && (top || bottom) ? Math.min(g.height, a.height) : g.height;
+    const width = w.resizeable && (left || right) ? Math.min(g.width, a.width) : g.width;
+    w.frameGeometry = {x: left ? a.x : right ? Math.max(a.x, a.x + a.width - width) : g.x,
+        y: top ? a.y : bottom ? Math.max(a.y, a.y + a.height - height) : g.y, width: width, height: height};
 }`
 
 // room moves windows out from under the strip. The strip needs a moment for its new place, on slow computers a longer one.

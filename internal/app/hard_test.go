@@ -118,12 +118,12 @@ func TestRefused(t *testing.T) {
 		`{"colors": {"night": {"ground": "#FFFFFF"}}}`:          {"colors.night.ground", "too light"},
 		`{"colors": "#111111"}`:                                 {"colors", "no such field"},
 		`{"strip": {"height": "56"}}`:                           {"strip.height", "without quotes"},
-		`{"strip": {"height": 39}}`:                             {"strip.height", "40 to 96"},
-		`{"strip": {"height": -1e300}}`:                         {"strip.height", "40 to 96"},
-		`{"strip": {"opacity": 0.3}}`:                           {"strip.opacity", "0.35 to 1"},
+		`{"strip": {"height": 31}}`:                             {"strip.height", "32 to 160"},
+		`{"strip": {"height": -1e300}}`:                         {"strip.height", "32 to 160"},
+		`{"strip": {"opacity": -0.1}}`:                          {"strip.opacity", "0 to 1"},
 		`{"strip": {"apps": ["../../x.desktop"]}}`:              {"strip.apps", "desktop file"},
 		`{"strip": {"apps": ["not.there.desktop"]}}`:            {"strip.apps", "no application"},
-		`{"strip": {"visible": false}}`:                         {"strip.visible", "strip.height from 40"},
+		`{"strip": {"visible": false}}`:                         {"strip.visible", "strip.height from 32"},
 		`{"strip": {"hidden": true}}`:                           {"strip.hidden", "cannot be taken away"},
 		`{"strip": {"battery": false}}`:                         {"strip.battery", "out of power"},
 		`{"strip": {"tray": {"visible": false}}}`:               {"strip.tray.visible", "battery"},
@@ -181,7 +181,7 @@ func TestRefused(t *testing.T) {
 
 // A file that somebody edited, or a design from somewhere else, cannot take a protected part away either.
 func TestEditedByHand(t *testing.T) {
-	const evil = `{"version": 1, "strip": {"height": 4, "visible": false, "opacity": 0, "position": "top"},
+	const evil = `{"version": 1, "strip": {"height": 4, "visible": false, "opacity": -1, "position": "top"},
 	 "keys": {"panel": "", "field": "", "stream": "Meta+M"}, "fonts": {"scale": 9}, "cursor": {"size": 1}, "windows": {"gaps": 8}}`
 	r := newRig(t)
 	write(t, r.designFile(), evil)

@@ -87,6 +87,8 @@ func (f Field) check(p string, v any) (any, string) {
 			return s, ""
 		}
 		return nil, "this is not the mark of a version"
+	case islands:
+		return checkIslands(v)
 	case list:
 		return checkList(p, v)
 	case key:
@@ -269,8 +271,6 @@ func why(p string) string {
 	switch p {
 	case "strip.height":
 		return ". Smaller, its words could not be read or hit any more"
-	case "strip.opacity":
-		return ". Fainter, its words could not be read over a picture"
 	case "fonts.scale":
 		return ", so that everything can be read and fits on the screen"
 	case "cursor.size":

@@ -8,13 +8,13 @@ import (
 // Words with which somebody would try to take a part away, and parts that stay. A design has no field for it; these
 // only make the answer say more than "unknown field".
 var (
-	away = []string{"hide", "hidden", "visible", "visibility", "show", "enabled", "disabled", "remove", "removed", "autohide", "hiding", "none", "off", "display"}
+	away = []string{"hide", "hidden", "visible", "visibility", "show", "enabled", "disabled", "remove", "removed", "autohide", "none", "off", "display"}
 	kept = []struct {
 		words []string
 		text  string
 	}{
 		{[]string{"tray", "network", "wifi", "sound", "volume", "battery", "notification", "notifications", "bell"},
-			"network, sound, battery and notifications stay in sight, so that nobody misses that they are offline or nearly out of power. Possible instead: a lower strip (strip.height from 40), a fainter one (strip.opacity from 0.35), quieter colours, or the strip at the other edge (strip.position)"},
+			"network, sound, battery and notifications stay in sight, so that nobody misses that they are offline or nearly out of power. Possible instead: a lower strip (strip.height from 32), a fainter one (strip.opacity), quieter colours, the strip at another edge (strip.position), or one that comes when it is needed (strip.hiding auto)"},
 		{[]string{"stream", "flow", "undo", "history"},
 			"the stream stays, because there everything that was done can be taken back. Possible instead: another key (keys.stream), a lower or fainter strip"},
 		{[]string{"assistant", "memo", "panel", "sidepanel", "chat"},
@@ -26,7 +26,7 @@ var (
 		{[]string{"settings", "reset", "default"},
 			"the way to the settings and back to the default stays, so that nobody gets stuck. It is a page in Hale Merkezi and has no key"},
 		{[]string{"strip", "bar", "taskbar", "dock"},
-			"the strip stays, because the ring, the assistant, the network and the battery stand on it. Possible instead: strip.height from 40, strip.opacity from 0.35, strip.width compact, strip.floating, strip.position top"},
+			"the strip stays, because the ring, the assistant, the network and the battery stand on it. Possible instead: strip.hiding auto or dodge, strip.height from 32, strip.opacity, strip.length, strip.margin, strip.position"},
 	}
 	never = []string{"lock", "lockscreen", "login", "greeter", "approval", "permission", "polkit"}
 )

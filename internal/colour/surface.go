@@ -1,6 +1,8 @@
 package colour
 
 import (
+	"slices"
+
 	"github.com/Hale-Linux/design/internal/schema"
 	"github.com/Hale-Linux/theme/tools/tokens"
 )
@@ -43,6 +45,14 @@ type Form struct {
 	Blur     bool                    `json:"blur"`
 	Ink      Both[map[string]string] `json:"ink"`
 	Outline  Both[bool]              `json:"outline"`
+	// Density is how much of the ground the words need right behind them to be readable over anything, 1 for all of it.
+	Density Both[float64] `json:"density"`
+}
+
+// Plain is what a surface looks like where the person has chosen nothing.
+type Plain struct {
+	Radius, Border float64
+	Ground         string
 }
 
 // Behind is what a surface can have behind it.
@@ -60,6 +70,8 @@ func paint(s string, m tokens.Mood) tokens.Color {
 		return m.Base
 	case "sheet":
 		return m.Sheet
+	case "sky": // the ground of the strip; no design names it
+		return m.Sky
 	case "text":
 		return m.Text
 	case "accent":
@@ -81,9 +93,9 @@ func paint(s string, m tokens.Mood) tokens.Color {
 }
 
 // Surface works out the form that stands below a path of a design.
-func Surface(d schema.Flat, at string, m Moods, radius float64, behind Behind) Form {
+func Surface(d schema.Flat, at string, m Moods, plain Plain, behind Behind) Form {
 	f := Form{Opacity: d.Number(at+".opacity", 1), Blur: d.Yes(at+".blur", false)}
-	round := d.Number(at+".radius", radius)
+	round := d.Number(at+".radius", plain.Radius)
 	for i, c := range schema.Corners {
 		f.Corners[i] = d.Number(at+".corners."+c, round)
 	}
@@ -103,11 +115,11 @@ func Surface(d schema.Flat, at string, m Moods, radius float64, behind Behind) F
 		}
 		f.Ground = Both[string]{f.Gradient.Colors.Night[0], f.Gradient.Colors.Day[0]}
 	} else {
-		s := d.Text(at+".ground", "sheet")
+		s := d.Text(at+".ground", plain.Ground)
 		papers = [2][]tokens.Color{{paint(s, m.Night)}, {paint(s, m.Day)}}
-		f.Ground = both("ground", "sheet")
+		f.Ground = both("ground", plain.Ground)
 	}
-	f.Border = Border{d.Number(at+".border.width", 1), Both[string]{Write(m.Night.Hairline), Write(m.Day.Hairline)}}
+	f.Border = Border{d.Number(at+".border.width", plain.Border), Both[string]{Write(m.Night.Hairline), Write(m.Day.Hairline)}}
 	if d.Text(at+".border.color", "") != "" {
 		f.Border.Color = both("border.color", "")
 	}
@@ -117,7 +129,27 @@ func Surface(d schema.Flat, at string, m Moods, radius float64, behind Behind) F
 	}
 	f.Ink.Night, f.Outline.Night = inks(m.Night, papers[0], behind.Night, f.Opacity)
 	f.Ink.Day, f.Outline.Day = inks(m.Day, papers[1], behind.Day, f.Opacity)
+	f.Density = Both[float64]{density(f.Ink.Night, papers[0]), density(f.Ink.Day, papers[1])}
 	return f
+}
+
+// density is the least part of the ground with which every word can be read, whatever lies behind it.
+func density(ink map[string]string, papers []tokens.Color) float64 {
+	for part := range 100 {
+		var seen []tokens.Color
+		for _, p := range papers {
+			for _, b := range unknown {
+				seen = append(seen, tokens.Mix(b, p, float64(part)/100))
+			}
+		}
+		if !slices.ContainsFunc([]string{"text", "text2", "text3"}, func(name string) bool {
+			c, err := tokens.Parse(ink[name])
+			return err != nil || worst(c, seen) < Least
+		}) {
+			return float64(part) / 100
+		}
+	}
+	return 1
 }
 
 // inks are the colours of the words on a ground that lets something through. The second result says that no colour can

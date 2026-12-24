@@ -3,11 +3,15 @@ package colour
 import (
 	"fmt"
 
+	"github.com/Hale-Linux/design/internal/schema"
 	"github.com/Hale-Linux/theme/tools/tokens"
 )
 
 // Where the strip ends in the sky, as a part of the height of the screen: 96 pixels of a small one.
 const reach = 0.125
+
+// Below this the ground of the strip is so thin that the sky has to give way as if there was none.
+const solid = 0.35
 
 // sky makes the colours of the moving sky, with the names of tokens.json and of the wallpaper in `desktop`. The words
 // of the strip stand on it without anything between, so at that edge it gives way until they can be read. Everywhere
@@ -40,7 +44,8 @@ func (m mood) sky(out *tokens.Mood) map[string]tokens.Color {
 	}
 	inks := []tokens.Color{out.Text, out.Text2, out.Text3}
 	middle := stops[1]
-	_, grounded := m.d["strip.opacity"]
+	_, thin := m.d["strip.opacity"]
+	grounded := (thin || m.d["strip.ground"] != nil || m.d["strip.gradient.colors"] != nil) && m.d.Number("strip.opacity", 1) >= solid
 	end := 2
 	if m.d.Text("strip.position", "bottom") == "top" {
 		end = 0
@@ -78,6 +83,14 @@ func (m mood) sky(out *tokens.Mood) map[string]tokens.Color {
 		})
 	}
 	stops[1] = middle
+	if schema.Upright(m.d) && !grounded { // at the side the words stand on all of it
+		end = 1
+		for i, from := range stops {
+			for t := 1; t <= 25 && !readable(stops[i], stops[i]); t++ {
+				stops[i] = tokens.Mix(from, out.Base, float64(t)/25)
+			}
+		}
+	}
 	out.Sky = stops[end]
 	if grounded {
 		stops = own

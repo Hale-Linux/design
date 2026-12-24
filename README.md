@@ -6,6 +6,84 @@ assistant sees the picture and writes a few lines of JSON; this program makes th
 person and without root. What it promises is chapter 8 of
 [CONTRACTS.md](https://github.com/Hale-Linux/core/blob/main/CONTRACTS.md).
 
+## Commands
+
+Answers are JSON, with words for people in Turkish and English. The exit status is 0 when it was done, 1 when it was
+refused, 64 for a command that does not exist.
+
+| command | what it does |
+|---|---|
+| `schema` | every field with its limits and default, an example, what is protected and what is not possible |
+| `show` | the design, and the finished values that came out of it |
+| `apply [--dry-run]` | reads at most 16 KB of JSON and lays it over the design. `null` takes a field back |
+| `reset [--dry-run] [FIELD…]` | back to the default: everything, or only `strip`, `colors.night`, … |
+| `undo [ID]` | back to the state **before** that change; without ID, before the last one. Later changes go back too. That is a change of its own, so it can be undone |
+| `history` | the last changes, newest first |
+| `list`, `load [--dry-run] NAME`, `save NAME` | the ready designs and those of the person |
+| `palette PICTURE` | the main colours of a PNG, JPEG or WebP picture |
+| `refresh` | brings everything up to the defaults of the present Hale; the user unit runs it at login |
+
+An answer to a change has `ok`, `id` (for `undo`), `changed`, `text`, and `notes`: what was corrected, and what shows
+only after the next login. A refusal has `errors`, each with the field and a sentence that says what is possible
+instead. Going back to a state that is already there is no refusal: the answer is `ok` and has no `id`.
+
+## What a design can hold
+
+`hale-design schema` is the full list. A design holds only what the person chose:
+
+- **colours** for night and for day. The ground, the text and an accent are enough, the others are derived. Words that
+  could not be read are corrected, and a note says so
+- **strip**: edge, width, height, ground, clock, the applications on it
+- **windows**: border, room between them, buttons, title line, translucency
+- **wallpaper**, **fonts**, **terminal**, **icons**, **pointer**, **motion**, **keys**, and night or day
+
+`load` keeps what belongs to the person and not to a design: keys, size of text, size of the pointer and the
+applications on the strip. Icons that are not installed are left out.
+
+**Limits of the window manager.** KWin rounds the corners of a window with a title line by about 5 pixels, whatever is
+asked for; they are square only without title line and border. It has borders of 0, 1, 4, 6, 8, 10 and 12 pixels in one
+colour, and does not arrange windows by itself.
+
+**Protected.** A design changes how things look and never takes them away: the ring and the field, the way to the
+assistant, the stream, network, sound and battery, the settings, and the way back to the default. The strip is at least
+40 pixels high, its ground at least 0.35, text between 0.8 and 2, the pointer at least 16 pixels, and `keys.field` and
+`keys.panel` are never empty. This holds for `apply`, for `load`, and for a file that was edited by hand. No key resets
+the design.
+
+## An update never takes a design away
+
+`~/.config/hale/design.json` holds the choices of the person and nothing else. What `hale-design` wrote into the files of
+KDE, and what was there before, is noted in `~/.local/state/hale/design`. From that follows, at each `refresh`:
+
+- a field the person did not choose gets the new default, a chosen one stays
+- a value that was changed elsewhere, for instance in the settings of Plasma, is left alone
+- `reset` gives back every file as it was, and removes those that were not there
+
+A change is prepared, noted and only then carried out. When the computer stops in the middle, the next command
+completes it or takes it back; there is nothing in between.
+
+## Files
+
+| file | content |
+|---|---|
+| `~/.config/hale/design.json` | the choices |
+| `~/.config/hale/look.json` | the finished values for the desktop, see below |
+| `~/.config/hale/designs/` | designs that the person saved |
+| `/usr/share/hale/designs/` | the ready ones: Lavanta, Plak, Kağıt, Cam, Fosfor, Kutup, Gün batımı, Nane |
+| `~/.local/state/hale/look/` | for `hale-mood` of `theme`: terminal, programs of GNOME, and the colour of the line around windows, for night and day |
+| `/usr/share/kwin/scripts/hale-gaps` | the room between windows |
+
+## Build and test
+
+`make build`, `make check`, `make install DESTDIR=… PREFIX=/usr`. The tests need no desktop: Plasma and KWin are played by
+a fake, and every change is also killed at each of its steps.
+
+`tests/session/design.sh` does it on a real Plasma without a screen. The harness is that of the repository `desktop`,
+with a folder in which `brand`, `theme`, `terminal` and `design` are installed; the program has to lie at
+`usr/libexec/test/hale-design` there too:
+
+    cd ../desktop && bash tests/session/run.sh -b FOLDER ../design/tests/session/design.sh
+
 ## look.json, for the desktop
 
 `$XDG_CONFIG_HOME/hale/look.json` (`~/.config/hale/look.json`) holds finished values: nobody who reads it has

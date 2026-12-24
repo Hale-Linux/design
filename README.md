@@ -81,7 +81,7 @@ version 1: everything is added, and what is missing means the look of today. *Op
 
 **Strip**: `position` on all four edges, `length` 20 to 100 % with `align`, `margin` 0 to 64, `hiding` none, auto or dodge, and
 `islands`, lists of the parts clock, panel, field, apps, tray and stream. A part that is missing goes into the last island,
-and a note says so. `height` is its thickness: at the top and bottom 32 to 160 and at least the text and 12, at the side
+and a note says so (*open: clicks between the islands*). `height` is its thickness: at the top and bottom 32 to 160 and at least the text and 12, at the side
 from 48, with text of double size from 72. `width` and `floating` stay valid.
 
 **Panel, field, stream**: `place`, `width` and `height`. The smallest sizes, times the text scale, are 320 x 360, 360 wide
@@ -95,15 +95,18 @@ from there, `width`, `height`, `layer` desktop or above, `hidden`), the form, an
 - It is kept read-only under its hash for as long as a design or a change that can be taken back names it
 - Adding, changing, moving and removing are ordinary changes, with history and undo. Moving with the mouse is one change
 - Loading a design keeps the widgets of the person; those of the design come and go with it
-- At most 12, each at most 900 x 700 (*open: larger on the desktop layer*). They never get the keyboard. `above` lies below the strip,
-  sheets, approval and lock. The runner enforces this, not only the schema
+- At most 12. `above` is at most 900 x 700 and lies below the strip, sheets, approval and lock. On the layer `desktop` one, and only
+  one, may be larger, up to the screen (*open: whether clicks pass through it to the desktop*). They never get the keyboard. The runner enforces this, not only the schema
 - `allows` names a host, or private data: media, calendar, tasks, weather, `file:NAME`. Both together are refused, and a widget
   with a host runs apart from the others
 - The person grants `allows` in the approval of haled, for a name and a set of wishes. A new source with the same or fewer
   wishes does not ask again. Removing the widget ends the grant, and an undo does not bring it back. A design never brings one
-- *Open*: the grant has to be kept where programs of the person cannot write, that is by haled
+- haled keeps the grant, owned by root, because every program of the person can write into the home. `look.json` carries only the
+  wishes, and `hale-widgets` asks haled. Until haled can do that there are only widgets without `allows`
+- *Open*: the watchdog that ends a widget in an endless loop, and what the part outside of the sandbox costs
 
-**Words stay readable.** `design` calculates for each mood how much ground the words need, and sends the finished `opacity`. Against
+**Words stay readable.** `design` calculates for each mood how much ground the words need, and sends the finished `opacity`; where it
+is missing over a picture the desktop takes 0.87. Against
 the brightest and darkest picture that is 0.54 to 0.70 for the text and 0.68 to 0.87 for quiet words in the designs of today.
 With `ink: "outline"` the words have an outline instead (*open: how it looks*).
 

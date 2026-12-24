@@ -184,17 +184,20 @@ func (p *Plasma) Look(id string) error {
 	if !p.Here() {
 		return ErrAway
 	}
-	if err := p.run("plasma-apply-lookandfeel", "--keep-auto", "--apply", id); err != nil {
-		return err
-	}
-	// It speaks of new icons before the files are complete. After two changes in a short time title lines and the
-	// settings for GTK kept the old ones, so everybody hears it once more.
-	icons := map[string][][]byte{"Icons": {[]byte("Theme")}}
-	return errors.Join(p.bus.Emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", int32(0)),
-		p.bus.Emit("/kdeglobals", "org.kde.kconfig.notify.ConfigChanged", icons))
+	return p.run("plasma-apply-lookandfeel", "--keep-auto", "--apply", id)
 }
 
-func (p *Plasma) Follow() error { return p.run("/usr/libexec/hale/hale-mood") }
+// Follow is the last step of a new look: the files are complete now. KDE spoke of new icons before that. After two
+// changes in a short time title lines and the settings for GTK kept the old ones, so everybody hears it once more.
+func (p *Plasma) Follow() error {
+	err := p.run("/usr/libexec/hale/hale-mood")
+	if !p.Here() {
+		return errors.Join(err, ErrAway)
+	}
+	icons := map[string][][]byte{"Icons": {[]byte("Theme")}}
+	return errors.Join(err, p.bus.Emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", int32(0)),
+		p.bus.Emit("/kdeglobals", "org.kde.kconfig.notify.ConfigChanged", icons))
+}
 
 func (p *Plasma) run(name string, args ...string) error {
 	ctx, stop := context.WithTimeout(context.Background(), patience)

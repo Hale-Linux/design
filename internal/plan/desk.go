@@ -195,7 +195,7 @@ func (m *maker) look() error {
 		Strip: map[string]any{
 			"position": d.Text("strip.position", "bottom"), "width": d.Text("strip.width", "full"), "floating": d.Yes("strip.floating", false),
 			"height": d.Number("strip.height", 56), "opacity": d.Number("strip.opacity", 1), "ground": len(m.has("strip.opacity")) > 0,
-			"clock": d.Text("strip.clock", ""), "date": d.Yes("strip.date", false), "marks": d.Text("strip.marks", "line"),
+			"clock": d.Text("strip.clock", ""), "date": d.Yes("strip.date", false), "marks": d.Text("strip.marks", "color"),
 		},
 		Paper: map[string]any{"kind": d.Text("wallpaper.kind", "sky"), "halo": d.Yes("wallpaper.halo", true)},
 		Keys:  maps.Clone(schema.Keys),

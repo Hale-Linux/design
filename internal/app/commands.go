@@ -106,7 +106,20 @@ func (a *App) lay(before, part schema.Flat, w want) (Answer, error) {
 		}
 		w.design["wallpaper.file"] = copied
 	}
-	return a.real(before, w)
+	answer, err := a.real(before, w)
+	if n := lines(a.World, part, w.design); n != nil && answer.OK {
+		answer.Notes = append(answer.Notes, *n)
+	}
+	return answer, err
+}
+
+// lines says that there are icons that go with thin marks on the strip, to whoever chose the marks alone.
+func lines(w plan.World, part, d schema.Flat) *Note {
+	if part["strip.marks"] != "line" || strings.HasPrefix(d.Text("icons", ""), plan.LineIcons) || !w.HasIcons(plan.LineIcons) {
+		return nil
+	}
+	return &Note{TR: "Çizginin üstündeki uygulamalar ince çizgilerle duruyor, menülerdekiler renkli kaldı. Onların da çizgili olanı var: simgeler için “Hale-line”.",
+		EN: "The applications on the strip are thin lines now, those in the menus kept their colours. There are lines for them too: icons “Hale-line”."}
 }
 
 func (a *App) copy(from, to string) error {

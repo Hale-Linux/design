@@ -32,7 +32,7 @@ not exist while the person has no design, and is replaced in one step when somet
   "motion": {"quick": 120, "normal": 220, "slow": 420},
   "strip": {
     "position": "bottom", "width": "full", "floating": false, "height": 56, "opacity": 1.0, "ground": false,
-    "clock": "24h", "date": false, "apps": ["org.mozilla.firefox.desktop"], "marks": "line"
+    "clock": "24h", "date": false, "apps": ["org.mozilla.firefox.desktop"], "marks": "color"
   },
   "wallpaper": {"kind": "sky", "halo": true},
   "keys": {"field": "Meta", "panel": "Meta+M", "stream": "Meta+A", "calendar": "Meta+C",
@@ -56,7 +56,7 @@ not exist while the person has no design, and is replaced in one step when somet
 | `strip.clock` | `24h`, `12h`, or `""`: as the language of the person has it |
 | `strip.date` | the day stands beside the time |
 | `strip.apps` | desktop files, in order; missing when the person did not choose any: then the desktop's own apply |
-| `strip.marks` | how the apps are drawn: `line` (in one colour), or `color`: with their own icons |
+| `strip.marks` | how the apps are drawn: `color`, with their own icons, or `line`: in one colour |
 | `keys` | for showing them. The strings are those of Qt (`Meta+Shift+B`). The field and the panel always have one |
 
 **Who sets what.** `hale-design` moves the panel itself through Plasma's scripting (edge, height, length,

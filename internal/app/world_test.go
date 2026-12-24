@@ -146,7 +146,7 @@ func newRig(t *testing.T) *rig {
 	})
 	r := &rig{t: t, desk: newDesktop(t, w), root: root}
 	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
-	r.App = &App{World: w, Desktop: r.desk, Fonts: func() []string { return []string{"Fira Sans", "Inter", "JetBrains Mono"} },
+	r.App = &App{World: w, Desktop: r.desk, Fonts: func() []string { return []string{"Fira Sans", "Inter", "JetBrains Mono", "Schibsted Grotesk"} },
 		Now: func() time.Time { now = now.Add(time.Second); return now }}
 	return r
 }

@@ -162,6 +162,9 @@ func (m *maker) defaults(mood string, shipped []byte) []byte {
 	return f.Bytes()
 }
 
+// LineIcons are the icons of Hale that show applications as line drawings.
+const LineIcons = "Hale-line"
+
 // Icons finds the version of an icon theme that fits a mood.
 func (w World) Icons(name, mood string) string {
 	base := name

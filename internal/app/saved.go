@@ -95,6 +95,10 @@ func (a *App) Load(name string, dry bool) (Answer, error) {
 	if len(bad) > 0 {
 		return refuse(bad...), nil
 	}
+	// Icons are no reason to refuse a whole design: an older system may not have those that it names.
+	if n := part.Text("icons", ""); n != "" && !a.World.HasIcons(n) {
+		delete(part, "icons")
+	}
 	before, _, done, err := a.begin()
 	if err != nil {
 		return Answer{}, err

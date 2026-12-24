@@ -80,11 +80,11 @@ func Fields() map[string]Field {
 		"strip.width":    one("full", "compact: only as wide as what stands on it, in the middle", "full", "compact"),
 		"strip.floating": {Kind: yes, Default: false, About: "keeps a distance from the edge"},
 		"strip.height":   between(whole, MinStrip, MaxStrip, 56, "pixels"),
-		"strip.opacity":  between(number, MinOpaque, 1, 1, "of the ground behind the words; the words stay whole"),
+		"strip.opacity":  between(number, MinOpaque, 1, nil, "of the ground behind the words; the words stay whole. Without it Hale draws a ground only over a window or a foreign picture"),
 		"strip.clock":    one("", "without it as the language of the person has it", "24h", "12h"),
 		"strip.date":     {Kind: yes, Default: false, About: "the day beside the time"},
 		"strip.apps":     {Kind: list, About: "desktop files of the applications on the strip, in order, at most 12"},
-		"strip.marks":    one("line", "line: applications as thin marks in one colour; color: with their own icons", "line", "color"),
+		"strip.marks":    one("color", "color: applications with their own icons; line: as thin marks in one colour. The icons called Hale-line go with it", "color", "line"),
 
 		"windows.radius":   between(whole, 0, 20, 5, "corners. Sheets of Hale take every value; the windows themselves are either square (0) or a little round (1 and more, about 5 pixels)"),
 		"windows.border":   between(whole, 0, 12, 1, "line around windows in pixels. Possible are 0, 1, 4, 6, 8, 10 and 12, others are rounded"),
@@ -104,7 +104,7 @@ func Fields() map[string]Field {
 		"terminal.padding":           between(whole, 0, 60, nil, "pixels between the letters and the edge"),
 		"terminal.prompt":            one("hale", "how it asks for the next command. hale: the ring, and above it where and what; short: all in one line; plain: folder and $", "hale", "short", "plain"),
 
-		"icons":        {Kind: text, Default: "Hale", About: "an icon theme that is installed; a dark and a light version are used by themselves"},
+		"icons":        {Kind: text, Default: "Hale", About: "an icon theme that is installed; a dark and a light version are used by themselves. Hale: the applications with their own icons; Hale-line: drawn with thin lines"},
 		"cursor.theme": {Kind: text, About: "a theme of the pointer that is installed"},
 		"cursor.size":  between(whole, MinPointer, MaxPointer, 24, "pixels"),
 		"motion":       one("normal", "how fast things move", "normal", "fast", "off"),

@@ -38,6 +38,7 @@
       "radius": 0
     },
     "motion": "fast",
+    "icons": "Hale-line",
     "terminal": {
       "prompt": "plain",
       "padding": 20

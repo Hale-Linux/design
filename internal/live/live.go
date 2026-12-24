@@ -25,6 +25,8 @@ type Desktop interface {
 	// Owners lists whatever else listens to a key now, as slots with the names for people. except is the slot that
 	// the key is meant for.
 	Owners(key string, except plan.Slot) (map[plan.Slot]string, error)
+	// Usual returns the key that the maker of an action gave it.
+	Usual(plan.Slot) (string, error)
 	// Changed tells the programs that settings were written.
 	Changed([]plan.Slot) error
 	// Look makes KDE read a look again, with its colours, icons, pointer and window frames.

@@ -202,10 +202,18 @@ func (p *Plasma) Follow() error {
 	if !p.Here() {
 		return errors.Join(err, ErrAway)
 	}
-	err = errors.Join(err, renew(filepath.Join(p.Config, "kdedefaults/kdeglobals"), time.Now()))
-	icons := map[string][][]byte{"Icons": {[]byte("Theme")}}
-	return errors.Join(err, p.bus.Emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", int32(0)),
-		p.bus.Emit("/kdeglobals", "org.kde.kconfig.notify.ConfigChanged", icons))
+	return errors.Join(err, icons(p.Config, time.Now(), p.bus.Emit))
+}
+
+// icons tells everybody of the icons when the files are complete. The first message goes out twice: on hearing it, the
+// loader of icons asks Qt for the name of the theme, and the part of KDE that answers for Qt reads the new name only
+// after that. So the loader is always one message behind, and only the second one brings it the present name.
+func icons(config string, now time.Time, emit func(path dbus.ObjectPath, name string, values ...any) error) error {
+	err := renew(filepath.Join(config, "kdedefaults/kdeglobals"), now)
+	for range 2 {
+		err = errors.Join(err, emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", int32(0)))
+	}
+	return errors.Join(err, emit("/kdeglobals", "org.kde.kconfig.notify.ConfigChanged", map[string][][]byte{"Icons": {[]byte("Theme")}}))
 }
 
 // renew gives a file a time of change that it did not have before. Programs of KDE read the defaults again only when

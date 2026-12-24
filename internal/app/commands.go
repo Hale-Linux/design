@@ -228,8 +228,16 @@ func (a *App) Refresh() (Answer, error) {
 		return Answer{}, err
 	}
 	defer done()
-	ans, err := a.real(d, want{design: d, kind: "refresh"})
-	ans.Notes = append(ans.Notes, dropped(bad)...)
+	ans := Answer{OK: true}
+	if _, e := os.Stat(a.dir("ledger.json")); len(d) > 0 || e == nil { // else nothing was ever changed here
+		ans, err = a.real(d, want{design: d, kind: "refresh"})
+		ans.Notes = append(ans.Notes, dropped(bad)...)
+	}
+	if err != nil || !ans.OK {
+		return ans, err
+	}
+	notes, err := a.keysOfHale(d)
+	ans.Notes = append(ans.Notes, notes...)
 	return ans, err
 }
 

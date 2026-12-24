@@ -90,6 +90,9 @@ func (p *Plasma) action(name string) (component, action string, err error) {
 
 func (p *Plasma) readKey(name string) (string, error) {
 	component, action, err := p.action(name)
+	if l, ok := p.late(component, action); ok {
+		return l.key, nil
+	}
 	if errors.Is(err, ErrNone) && widgets[name] != "" {
 		out, err := p.script(strip+`if (strip) for (const w of strip.widgets()) if (w.type === value) print("key:" + w.globalShortcut);`, widgets[name])
 		if err != nil {
@@ -123,13 +126,17 @@ func (p *Plasma) writeKey(name, value string) error {
 	}
 	component, action, err := p.action(name)
 	if errors.Is(err, ErrNone) && widgets[name] != "" {
-		return p.done(strip+`if (strip) for (const w of strip.widgets()) if (w.type === value[0]) { w.globalShortcut = value[1]; print("done"); }`, []string{widgets[name], value})
+		return p.done(strip+`if (strip) for (const w of strip.widgets()) if (w.type === value[0]) { w.globalShortcut = ""; w.globalShortcut = value[1]; print("done"); }`, []string{widgets[name], value})
 	}
 	if err != nil {
 		return err
 	}
 	id := []string{component, action, component, action}
-	if action == "_launch" {
+	l, late := p.late(component, action)
+	if late {
+		id = []string{component, action, l.of, l.name}
+	}
+	if action == "_launch" || late {
 		// An application gets its place in the service when somebody asks for it; the names come from its desktop file.
 		if err := p.call(accel, accelPath, "org.kde.KGlobalAccel.doRegister", id).Err; err != nil {
 			return err
@@ -143,6 +150,44 @@ func (p *Plasma) writeKey(name, value string) error {
 		return fmt.Errorf("the key of %s is %q and not %q", name, now, value)
 	}
 	return err
+}
+
+// later is an action that Plasma registers only when somebody uses it for the first time. It would take its key then.
+type later struct{ component, action, of, name, key string }
+
+var laters = []later{
+	{"plasmashell", "next activity", "Plasma", "Walk through activities", "Meta+A"},
+	{"plasmashell", "previous activity", "Plasma", "Walk through activities (Reverse)", "Meta+Shift+A"},
+}
+
+// late finds one of them, as long as Plasma has not registered it.
+func (p *Plasma) late(component, action string) (later, bool) {
+	at := slices.IndexFunc(laters, func(l later) bool { return l.component == component && l.action == action })
+	if at < 0 {
+		return later{}, false
+	}
+	var known [][]string
+	if p.call(accel, accelPath, "org.kde.KGlobalAccel.allActionsForComponent", []string{component, "", "", ""}).Store(&known) != nil {
+		return later{}, false
+	}
+	return laters[at], !slices.ContainsFunc(known, func(a []string) bool { return len(a) > 1 && a[1] == action })
+}
+
+// Usual returns the key that the maker of an action gave it.
+func (p *Plasma) Usual(s plan.Slot) (string, error) {
+	if !p.Here() {
+		return "", ErrAway
+	}
+	component, action, err := p.action(s.Key)
+	if err != nil {
+		return "", err
+	}
+	if l, ok := p.late(component, action); ok {
+		return l.key, nil
+	}
+	var usual []sequence
+	err = p.call(accel, accelPath, "org.kde.KGlobalAccel.defaultShortcutKeys", []string{component, action, "", ""}).Store(&usual)
+	return text(usual), err
 }
 
 // info is KGlobalShortcutInfo.
@@ -162,11 +207,8 @@ func (p *Plasma) Owners(key string, except plan.Slot) (map[plan.Slot]string, err
 	}
 	var found []info
 	err = p.call(accel, accelPath, "org.kde.KGlobalAccel.globalShortcutsByKey", sequence{[]int32{k.Qt(), 0, 0, 0}}, struct{ Type int32 }{0}).Store(&found)
-	if err != nil {
-		var none dbus.Error
-		if errors.As(err, &none) && none.Name == "org.kde.kglobalaccel.NoSuchComponent" {
-			return nil, nil
-		}
+	var none dbus.Error
+	if err != nil && !(errors.As(err, &none) && none.Name == "org.kde.kglobalaccel.NoSuchComponent") {
 		return nil, err
 	}
 	out := map[plan.Slot]string{}
@@ -180,6 +222,12 @@ func (p *Plasma) Owners(key string, except plan.Slot) (map[plan.Slot]string, err
 			name = f.ComponentName
 		}
 		out[slot] = name
+	}
+	for _, l := range laters {
+		slot := plan.Slot{File: plan.Key, Key: "action:" + l.component + "/" + l.action}
+		if _, late := p.late(l.component, l.action); late && l.key == k.String() && slot != except {
+			out[slot] = l.name
+		}
 	}
 	return out, nil
 }

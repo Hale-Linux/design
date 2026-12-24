@@ -25,6 +25,7 @@ type desktop struct {
 	rival   func() // somebody who writes while a look is put in place
 	values  map[string]string
 	names   map[string]string // actions of others: slot key and name for people
+	usual   map[string]string // the keys from the makers of these actions
 	looks   []string
 	told    []plan.Slot
 	follows int
@@ -77,6 +78,8 @@ func (d *desktop) Owners(k string, except plan.Slot) (map[plan.Slot]string, erro
 	}
 	return out, nil
 }
+
+func (d *desktop) Usual(s plan.Slot) (string, error) { return d.usual[s.Key], nil }
 
 func (d *desktop) Changed(s []plan.Slot) error { d.told = append(d.told, s...); return nil }
 

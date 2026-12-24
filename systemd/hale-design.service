@@ -1,12 +1,8 @@
 [Unit]
-Description=Bring the design of a person up to the defaults of the present Hale
+Description=Bring the design and the keys of a person up to the present Hale
 # Most values are in files, but the strip and the keys are asked for in the running desktop.
 After=plasma-plasmashell.service plasma-kglobalaccel.service hale-session.service
 PartOf=graphical-session.target
-# Whoever has never changed the design has nothing to bring up to date.
-ConditionPathExists=|%E/hale/design.json
-ConditionPathExists=|%h/.local/state/hale/design/ledger.json
-ConditionPathExists=|%h/.local/state/hale/design/pending.json
 
 [Service]
 Type=oneshot

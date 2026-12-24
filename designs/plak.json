@@ -48,7 +48,7 @@
     "icons": "Hale-line",
     "windows": {
       "radius": 0,
-      "border": 6
+      "border": 1
     },
     "terminal": {
       "padding": 16,

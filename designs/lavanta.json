@@ -49,7 +49,7 @@
     "icons": "Hale-line",
     "windows": {
       "radius": 14,
-      "border": 4,
+      "border": 1,
       "gaps": 16
     },
     "terminal": {

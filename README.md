@@ -165,3 +165,7 @@ Their shortcut is the property `globalShortcut` of Plasma's scripting; the Meta 
 them: `Kind` (`sky`, `picture`, `color`), `Picture` (a path, or the folder of a wallpaper with a day and a
 night version), `Color` (`#RRGGBB`) and `ShowState` (the halo shows what the assistant is doing). When it
 does not know `Kind`, a picture or a colour is shown with Plasma's own plugins, without the halo.
+
+## Licence
+
+GPL-3.0-or-later, see `LICENSE`.
